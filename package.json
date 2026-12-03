@@ -29,7 +29,7 @@
     "vite-dev-rpc": {
       "vite": "$vite"
     },
-    "glob": "14.0.5",
+    "glob": "14.0.7",
     "minimatch": "11.0.8"
   },
   "dependencies": {
