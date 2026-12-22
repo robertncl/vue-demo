@@ -7,6 +7,7 @@ import App from './App.vue'
 import router from './router'
 import { useSettingsStore } from './stores/settings'
 import { loadLocale } from './i18n/load'
+import { framedByAnotherSite, showOpenLink } from './lib/frameGuard'
 
 // The passenger picker and filter chips are native popovers. Browsers that
 // predate the Popover API get the polyfill, loaded only when it's needed.
@@ -29,4 +30,9 @@ await loadLocale(settings.locale).catch(() => {
   /* offline or blocked: render in English rather than not at all */
 })
 
-app.mount('#app')
+// Production only: editors and previews often show the dev server in a frame.
+if (import.meta.env.PROD && framedByAnotherSite()) {
+  showOpenLink(document.querySelector('#app')!)
+} else {
+  app.mount('#app')
+}
