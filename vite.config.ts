@@ -13,8 +13,9 @@ import vueDevTools from 'vite-plugin-vue-devtools'
 // websocket for HMR, which this policy would block.
 //
 // Note `frame-ancestors` is deliberately absent — browsers ignore it in a meta
-// tag. Set it (or X-Frame-Options) as a response header at the CDN/host to
-// prevent clickjacking.
+// tag. src/lib/frameGuard.ts stops the app starting inside another site's page;
+// where the CDN/host allows it, also send `frame-ancestors 'self'` as a response
+// header, which blocks the frame before anything loads.
 const csp = [
   "default-src 'self'",
   "script-src 'self'",
