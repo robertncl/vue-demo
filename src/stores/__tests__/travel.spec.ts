@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from 'vitest'
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { setActivePinia, createPinia } from 'pinia'
 import { useTravelStore } from '../travel'
 
@@ -6,6 +6,35 @@ describe('Travel Store', () => {
   beforeEach(() => {
     localStorage.clear()
     setActivePinia(createPinia())
+  })
+
+  describe('near midnight, away from UTC', () => {
+    beforeEach(() => {
+      vi.useFakeTimers()
+    })
+    afterEach(() => {
+      vi.useRealTimers()
+      vi.unstubAllEnvs()
+    })
+
+    const trip = { destination: 'Kyoto', startDate: '2026-09-02', endDate: '2026-09-03', budget: 100 }
+
+    it('starts a trip on the local date, ahead of UTC', () => {
+      vi.stubEnv('TZ', 'Asia/Tokyo')
+      vi.setSystemTime(new Date('2026-09-01T15:30:00Z')) // 00:30 on 2 September in Tokyo
+      const travel = useTravelStore()
+      travel.addTrip(trip)
+      expect(travel.statusOf(travel.trips[0]!)).toBe('underway')
+    })
+
+    it('keeps a trip going until its last local day ends, behind UTC', () => {
+      vi.stubEnv('TZ', 'America/Los_Angeles')
+      vi.setSystemTime(new Date('2026-09-04T05:00:00Z')) // 22:00 on 3 September in Los Angeles
+      const travel = useTravelStore()
+      travel.addTrip(trip)
+      expect(travel.statusOf(travel.trips[0]!)).toBe('underway')
+      expect(travel.upcomingTrips).toHaveLength(1)
+    })
   })
 
   it('starts with no trips', () => {
