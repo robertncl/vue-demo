@@ -56,6 +56,8 @@ watch(
 
 function submit() {
   if (!newActivity.title) return
+  // An emptied number field reads as '', which the store would drop on the next load.
+  if (!Number.isInteger(newActivity.day) || newActivity.day < 1) return
   emit('addActivity', {
     day: newActivity.day,
     time: newActivity.time,
@@ -139,6 +141,7 @@ function submit() {
           class="mod-input"
           type="number"
           min="1"
+          required
         />
       </div>
       <div class="mod-field narrow">

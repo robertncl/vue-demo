@@ -84,6 +84,16 @@ describe('ItineraryPlanner', () => {
     expect(wrapper.emitted('addActivity')).toBeUndefined()
   })
 
+  it.each(['', '0', '1.5'])('does not emit when the day is "%s"', async (day) => {
+    const wrapper = mountPlanner()
+    await wrapper.find('.activity-form input[type="text"]').setValue('Nishiki market')
+    await wrapper.find('#a-day').setValue(day)
+    await wrapper.find('.activity-form').trigger('submit')
+
+    expect(wrapper.emitted('addActivity')).toBeUndefined()
+    expect(wrapper.find('#a-day').attributes('required')).toBeDefined()
+  })
+
   it('emits removeActivity with the activity id', async () => {
     const wrapper = mountPlanner()
     await wrapper.find('.day-group .remove').trigger('click')
