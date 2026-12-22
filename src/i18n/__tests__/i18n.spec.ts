@@ -254,9 +254,9 @@ describe('i18n', () => {
   })
 
   it('rejects, rather than throws, for a language it does not have', async () => {
-    const attempt = () => loadLocale('xx' as never)
-    expect(attempt).not.toThrow()
-    await expect(attempt()).rejects.toThrow('Unknown locale: xx')
+    let request: Promise<unknown> | undefined
+    expect(() => (request = loadLocale('xx' as never))).not.toThrow()
+    await expect(request).rejects.toThrow('Unknown locale: xx')
   })
 
   it('marks Arabic and Urdu as right to left', () => {

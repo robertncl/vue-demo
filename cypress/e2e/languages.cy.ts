@@ -16,12 +16,16 @@ const titles: Record<string, string> = {
 
 const rtl = new Set(['ar', 'ur'])
 
+/**
+ * Opens a page as a returning visitor who chose `locale` before. The choice is
+ * saved from a first visit, not in cy.visit's onBeforeLoad: when the browser is
+ * slow to start, Cypress reconnects to it and then skips that hook.
+ */
 function visitIn(locale: string, path = '/') {
-  cy.visit(path, {
-    onBeforeLoad(win) {
-      win.localStorage.setItem('wanderlog-locale', locale)
-    },
-  })
+  cy.visit('/')
+  cy.get('h1').should('be.visible')
+  cy.window().then((win) => win.localStorage.setItem('wanderlog-locale', locale))
+  cy.visit(path)
 }
 
 describe('Languages', () => {
@@ -44,11 +48,16 @@ describe('Languages', () => {
   })
 
   it('fetches only the language in use', () => {
-    cy.intercept('GET', '**/assets/messages.*.js').as('bundle')
     visitIn('pt')
     cy.contains('h1', 'Encontre seu voo')
-    cy.wait('@bundle').its('request.url').should('match', /messages\.pt-/)
-    cy.get('@bundle.all').should('have.length', 1)
+    // Read from the browser's own record: cy.intercept also stops after a reconnect.
+    cy.window().then((win) => {
+      const bundles = win.performance
+        .getEntriesByType('resource')
+        .map((entry) => entry.name.match(/\/assets\/messages\.(\w+)-/)?.[1])
+        .filter(Boolean)
+      expect(bundles).to.deep.equal(['pt'])
+    })
   })
 
   it('mirrors the layout in Arabic', () => {
