@@ -1,3 +1,4 @@
+@import './fonts.css';
 @import './modernist.css';
 
 /* App-level layer. Everything below composes Modernist tokens and component
