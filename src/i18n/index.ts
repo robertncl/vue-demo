@@ -65,10 +65,12 @@ const DATE_OPTIONS: Record<DateStyle, Intl.DateTimeFormatOptions> = {
   month: { month: 'long', year: 'numeric' },
 }
 
-/** Formatters are costly to build and a results page formats hundreds of times. */
-const formatterCache = new Map<string, Intl.DateTimeFormat | DurationFormatter>()
+type Formatter = Intl.DateTimeFormat | Intl.NumberFormat | Intl.PluralRules | DurationFormatter
 
-function cachedFormatter<T extends Intl.DateTimeFormat | DurationFormatter>(
+/** Formatters are costly to build and a results page formats hundreds of times. */
+const formatterCache = new Map<string, Formatter>()
+
+function cachedFormatter<T extends Formatter>(
   key: string,
   build: () => T,
 ): T {
@@ -101,7 +103,8 @@ export function useI18n() {
    * `{count}` and any other params. Bundles provide `.one` and `.other`.
    */
   function plural(key: string, count: number, params?: Record<string, string | number>): string {
-    const rule = new Intl.PluralRules(settings.activeLocale.intl).select(count)
+    const { intl } = settings.activeLocale
+    const rule = cachedFormatter(`plural|${intl}`, () => new Intl.PluralRules(intl)).select(count)
     const form = lookup(bundle.value, `${key}.${rule}`) ? rule : 'other'
     return t(`${key}.${form}`, { count, ...params })
   }
@@ -109,15 +112,20 @@ export function useI18n() {
   /** Formats a USD amount in the active currency and locale. */
   function money(usd: number): string {
     const { code, decimals } = settings.activeCurrency
+    const { intl, dir } = settings.activeLocale
     const value = settings.fromBase(usd)
     try {
-      const format = new Intl.NumberFormat(settings.activeLocale.intl, {
-        style: 'currency',
-        currency: code,
-        minimumFractionDigits: decimals,
-        maximumFractionDigits: decimals,
-      })
-      if (settings.activeLocale.dir === 'ltr') return format.format(value)
+      const format = cachedFormatter(
+        `money|${intl}|${code}`,
+        () =>
+          new Intl.NumberFormat(intl, {
+            style: 'currency',
+            currency: code,
+            minimumFractionDigits: decimals,
+            maximumFractionDigits: decimals,
+          }),
+      )
+      if (dir === 'ltr') return format.format(value)
       // In right-to-left text a symbol like "US$" is "US" plus a neutral "$",
       // and the bidi algorithm moves the "$" to the far side ("$US"). Keep the
       // symbol as one left-to-right unit, and isolate the whole amount so it
@@ -132,8 +140,9 @@ export function useI18n() {
   }
 
   function number(value: number): string {
+    const { intl } = settings.activeLocale
     try {
-      return new Intl.NumberFormat(settings.activeLocale.intl).format(value)
+      return cachedFormatter(`number|${intl}`, () => new Intl.NumberFormat(intl)).format(value)
     } catch {
       return String(value)
     }
