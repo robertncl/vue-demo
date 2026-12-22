@@ -1,6 +1,6 @@
 import { ref, computed, watch } from 'vue'
 import { defineStore } from 'pinia'
-import { isIsoDate } from '@/lib/dates'
+import { isIsoDate, localIsoDate } from '@/lib/dates'
 import type { Activity, ActivityDraft, Trip, TripDraft, TripStatus } from '@/types/travel'
 
 const STORAGE_KEY = 'vue-demo-travel-trips'
@@ -52,7 +52,8 @@ function loadTrips(): Trip[] {
   }
 }
 
-const todayIso = () => new Date().toISOString().slice(0, 10)
+/** The viewer's own date: near midnight, the UTC date is a day off. */
+const todayIso = () => localIsoDate(new Date())
 
 const spendOf = (trip: Trip) => trip.activities.reduce((sum, activity) => sum + activity.cost, 0)
 
