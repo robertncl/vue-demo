@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from 'vitest'
+import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { setActivePinia, createPinia } from 'pinia'
 import { useI18n, bundleFor, loadLocale, monthKeyFor, monthKeys } from '../index'
 import { useSettingsStore } from '@/stores/settings'
@@ -219,6 +219,31 @@ describe('i18n', () => {
 
     settings.setLocale('zh')
     expect(plural('search.travellers', 1)).toBe('1 位旅客')
+  })
+
+  it('builds one currency formatter per language and currency, and never mixes them up', () => {
+    const { money } = useI18n()
+    const settings = useSettingsStore()
+    const build = vi.spyOn(Intl, 'NumberFormat')
+    try {
+      // CAD in Portuguese is used by no other test, so nothing is cached yet.
+      settings.setLocale('pt')
+      settings.setCurrency('CAD')
+      const cad = money(100)
+      expect(cad).toContain('137')
+      money(200)
+      expect(build).toHaveBeenCalledTimes(1)
+
+      settings.setCurrency('GBP')
+      expect(money(100)).toContain('£')
+      expect(build).toHaveBeenCalledTimes(2)
+
+      settings.setCurrency('CAD')
+      expect(money(100)).toBe(cad)
+      expect(build).toHaveBeenCalledTimes(2)
+    } finally {
+      build.mockRestore()
+    }
   })
 
   it('loads each language once and hands back the same bundle', async () => {
