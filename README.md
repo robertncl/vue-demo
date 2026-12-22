@@ -31,7 +31,7 @@ serves, starting at `/`.
 ## Design system
 
 The UI is built on the ACME design system (v5). `src/assets/acme.css` is a port of that system:
-its tokens (from `tokens.css`), its self-hosted fonts (`src/assets/fonts/`, Inter and JetBrains
+its tokens (from `tokens.css`), its self-hosted fonts (`src/assets/fonts/`, Archivo and JetBrains
 Mono under the SIL OFL) and the `.acme-*` classes from its component stylesheet for buttons, forms,
 cards, badges, alerts, tables, tabs, the top bar and breadcrumbs. Sections the app has no use for
 (modal, presentation slides, report documents) are left out. `src/assets/main.css` is the thin
