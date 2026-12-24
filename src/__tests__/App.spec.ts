@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
+import { createMemoryHistory, createRouter } from 'vue-router'
 import router from '../router'
 import App from '../App.vue'
 import { useSettingsStore } from '@/stores/settings'
@@ -26,6 +27,26 @@ describe('App', () => {
 
     const footer = wrapper.findAll('.site-footer a').map((a) => a.text())
     expect(footer).toEqual(['Shortlist', 'About'])
+  })
+
+  it('holds the footer back until the first page has loaded', async () => {
+    let load!: () => void
+    const page = new Promise<{ template: string }>((resolve) => {
+      load = () => resolve({ template: '<main>Page</main>' })
+    })
+    const slow = createRouter({
+      history: createMemoryHistory(),
+      routes: [{ path: '/:any(.*)*', component: () => page }],
+    })
+    const wrapper = mount(App, { global: { plugins: [slow, createPinia()] } })
+    await flushPromises()
+    expect(wrapper.find('.site-header').exists()).toBe(true)
+    expect(wrapper.find('.site-footer').exists()).toBe(false)
+
+    load()
+    await flushPromises()
+    expect(wrapper.find('main').exists()).toBe(true)
+    expect(wrapper.find('.site-footer').exists()).toBe(true)
   })
 
   it('renders the flight search home page at the root route', () => {
