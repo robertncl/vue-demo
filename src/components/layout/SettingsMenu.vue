@@ -58,4 +58,25 @@ function onCurrency(event: Event) {
   width: auto;
   font-size: var(--mod-size-small);
 }
+
+@media (max-width: 600px) {
+  .settings {
+    gap: var(--mod-space-1);
+    min-width: 0;
+  }
+
+  .picker {
+    min-width: 0;
+    padding-inline: var(--mod-space-1);
+  }
+
+  /* A select is as wide as its longest option; let the language give way first. */
+  .picker:first-child {
+    flex: 0 1 7rem;
+  }
+
+  .picker:last-child {
+    flex: none;
+  }
+}
 </style>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { useTravelStore } from '@/stores/travel'
 import { useFlightsStore } from '@/stores/flights'
@@ -28,13 +28,29 @@ const links = computed(() => [
 function current(link: { to: string; also: string[] }) {
   return route.path === link.to || link.also.includes(route.path) ? 'page' : undefined
 }
+
+/** On a phone the links scroll sideways; bring the current one into view. */
+const nav = ref<HTMLElement | null>(null)
+watch(
+  [() => route.path, nav],
+  () => {
+    const bar = nav.value
+    const link = bar?.querySelector<HTMLElement>('[aria-current="page"]')
+    if (!bar || !link) return
+    // Measured from the box centres, so it works in right-to-left pages too.
+    const at = link.getBoundingClientRect()
+    const box = bar.getBoundingClientRect()
+    bar.scrollLeft += at.left + at.width / 2 - (box.left + box.width / 2)
+  },
+  { flush: 'post' },
+)
 </script>
 
 <template>
   <header class="mod-topbar site-header">
     <RouterLink to="/" class="mod-wordmark brand">{{ t('brand.name') }}</RouterLink>
 
-    <nav class="mod-topbar__nav nav" :aria-label="t('nav.primary')">
+    <nav ref="nav" class="mod-topbar__nav nav" :aria-label="t('nav.primary')">
       <RouterLink
         v-for="link in links"
         :key="link.to"
@@ -82,6 +98,30 @@ function current(link: { to: string; also: string[] }) {
     width: 100%;
     overflow-x: auto;
     flex-wrap: nowrap;
+  }
+}
+
+/* Phones: the name and the pickers share one line, which gives a row of the
+   sticky bar back to the page. */
+@media (max-width: 600px) {
+  .site-header {
+    column-gap: var(--mod-space-2);
+    padding-block-start: var(--mod-space-2);
+  }
+
+  .mod-topbar__actions {
+    flex: 1 1 10rem;
+    justify-content: flex-end;
+    min-width: 0;
+  }
+
+  .mod-topbar__link {
+    padding-inline: var(--mod-space-2);
+  }
+
+  /* Lines the first link's text up with the page's edge. */
+  .nav {
+    margin-inline-start: calc(-1 * var(--mod-space-2));
   }
 }
 </style>
