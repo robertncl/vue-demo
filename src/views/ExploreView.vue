@@ -126,6 +126,7 @@ const fromCity = computed(() => findAirport(from.value)?.city ?? from.value)
 }
 
 .length {
+  min-inline-size: 0;
   margin: 0;
   padding: 0;
   border: none;
