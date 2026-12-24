@@ -12,6 +12,10 @@ const { t, money, month, region, tag } = useI18n()
 
 /** Cards or the side-by-side compare table. View state only — nothing persists. */
 const layout = ref<'cards' | 'table'>('cards')
+const layouts = [
+  { value: 'cards', label: 'destinations.cards' },
+  { value: 'table', label: 'destinations.compare' },
+] as const
 
 function monthsOf(months: MonthKey[]) {
   return months.map((m) => month(m, true)).join(', ')
@@ -34,26 +38,19 @@ function monthsOf(months: MonthKey[]) {
         </p>
       </div>
 
-      <div class="mod-tabs" role="tablist" :aria-label="t('destinations.layoutLabel')">
-        <button
-          class="mod-tab"
-          type="button"
-          role="tab"
-          :aria-selected="layout === 'cards'"
-          @click="layout = 'cards'"
-        >
-          {{ t('destinations.cards') }}
-        </button>
-        <button
-          class="mod-tab"
-          type="button"
-          role="tab"
-          :aria-selected="layout === 'table'"
-          @click="layout = 'table'"
-        >
-          {{ t('destinations.compare') }}
-        </button>
-      </div>
+      <fieldset class="segmented">
+        <legend class="mod-visually-hidden">{{ t('destinations.layoutLabel') }}</legend>
+        <label v-for="option in layouts" :key="option.value">
+          <input
+            v-model="layout"
+            class="mod-visually-hidden"
+            type="radio"
+            name="layout"
+            :value="option.value"
+          />
+          <span>{{ t(option.label) }}</span>
+        </label>
+      </fieldset>
     </header>
 
     <div class="layout">
@@ -231,7 +228,7 @@ function monthsOf(months: MonthKey[]) {
   max-width: 56ch;
 }
 
-.mod-tabs {
+.segmented {
   align-self: center;
 }
 

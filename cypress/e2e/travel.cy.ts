@@ -59,7 +59,7 @@ describe('Wanderlog', () => {
   it('compares the catalog as a table and filters to what is in season', () => {
     cy.contains('.nav a', 'Guides').click()
 
-    cy.contains('.mod-tab', 'Compare table').click()
+    cy.contains('.segmented label', 'Compare table').click()
     cy.get('.compare tbody tr').should('have.length', 12)
     // the table is sorted by daily budget, cheapest first
     cy.get('.compare tbody tr').first().should('contain', 'Hanoi')
