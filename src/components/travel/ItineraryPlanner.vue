@@ -19,7 +19,7 @@ const emit = defineEmits<{
 }>()
 
 const settings = useSettingsStore()
-const { t, money } = useI18n()
+const { t, plural, money } = useI18n()
 
 const newActivity = reactive({
   day: 1,
@@ -77,7 +77,7 @@ function submit() {
       <p class="dates num">
         {{ t('common.range', { from: trip.startDate, to: trip.endDate }) }}
         <template v-if="durationDays > 0">
-          · {{ t('planner.dayTrip', { count: durationDays }) }}
+          · {{ plural('common.dayCount', durationDays) }}
         </template>
       </p>
     </header>

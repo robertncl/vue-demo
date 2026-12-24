@@ -35,7 +35,7 @@ export const en = {
 
   common: {
     aDay: ' a day',
-    dayCount: '{count} days',
+    dayCount: plural({ one: '{count} day', other: '{count} days' }),
     best: 'Best',
     now: 'now',
     inSeasonNow: 'In season now',
@@ -446,7 +446,6 @@ export const en = {
 
   planner: {
     eyebrow: 'Itinerary',
-    dayTrip: '{count} days',
     budget: 'Budget',
     spent: 'Spent',
     remaining: 'Remaining',
