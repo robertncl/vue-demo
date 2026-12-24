@@ -58,6 +58,8 @@ watch(
 
 function submit() {
   if (!form.destination || !form.startDate || !form.endDate) return
+  // The browser enforces the field's `min`; this covers submits that skip its checks.
+  if (form.endDate < form.startDate) return
   emit('create', {
     destination: form.destination,
     startDate: form.startDate,
@@ -95,7 +97,14 @@ function submit() {
       </div>
       <div class="mod-field">
         <label class="mod-label" for="endDate">{{ t('trips.endDate') }}</label>
-        <input id="endDate" v-model="form.endDate" class="mod-input" type="date" required />
+        <input
+          id="endDate"
+          v-model="form.endDate"
+          class="mod-input"
+          type="date"
+          :min="form.startDate"
+          required
+        />
       </div>
     </div>
 
