@@ -43,6 +43,23 @@ describe('TripForm', () => {
     expect(wrapper.emitted('create')).toBeUndefined()
   })
 
+  it('refuses a return before the departure, but allows the same day', async () => {
+    const wrapper = mountForm()
+    await wrapper.find('#destination').setValue('Oslo')
+    await wrapper.find('#startDate').setValue('2026-05-06')
+    await wrapper.find('#endDate').setValue('2026-05-01')
+
+    const end = wrapper.find('#endDate').element as HTMLInputElement
+    expect(end.min).toBe('2026-05-06')
+    expect(end.validity.rangeUnderflow).toBe(true)
+    await wrapper.find('form').trigger('submit')
+    expect(wrapper.emitted('create')).toBeUndefined()
+
+    await wrapper.find('#endDate').setValue('2026-05-06')
+    await wrapper.find('form').trigger('submit')
+    expect(wrapper.emitted('create')).toHaveLength(1)
+  })
+
   it('applies a prefill and shows the budget in the active currency', () => {
     const wrapper = mountForm({ prefill: { destination: 'Bali, Indonesia', budget: 490 } })
 
