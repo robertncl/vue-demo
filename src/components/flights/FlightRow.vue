@@ -386,4 +386,34 @@ const summaryLabel = computed(() =>
     padding-inline-start: var(--mod-space-4);
   }
 }
+
+/* Phones: the row runs edge to edge like the headings above it, and the duration and
+   stops use the width under the price, so no figure breaks in two. */
+@container flight-row (max-width: 480px) {
+  .summary {
+    grid-template-areas:
+      'mark when price'
+      'mark length length'
+      'mark stops chevron';
+    column-gap: var(--mod-space-2);
+    padding-inline: var(--mod-space-1);
+  }
+
+  .lead {
+    white-space: nowrap;
+  }
+
+  .when .lead {
+    font-size: var(--mod-size-small);
+  }
+
+  .length,
+  .stops {
+    align-items: baseline;
+  }
+
+  .details {
+    padding-inline: var(--mod-space-1);
+  }
+}
 </style>
