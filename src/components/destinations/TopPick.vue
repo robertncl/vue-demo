@@ -9,7 +9,7 @@ import StatusIcon from '@/components/common/StatusIcon.vue'
 
 const store = useDestinationsStore()
 const travel = useTravelStore()
-const { t, money, month, region } = useI18n()
+const { t, plural, money, month, region } = useI18n()
 
 const pick = computed(() => store.topPick)
 const monthName = computed(() => month(store.currentMonth))
@@ -91,7 +91,7 @@ const planRoute = computed(() => ({
           <h3>{{ travel.nextTrip.destination }}</h3>
           <p class="next-meta num">
             {{ t('common.range', { from: travel.nextTrip.startDate, to: travel.nextTrip.endDate }) }} ·
-            {{ t('common.dayCount', { count: travel.durationOf(travel.nextTrip) }) }} ·
+            {{ plural('common.dayCount', travel.durationOf(travel.nextTrip)) }} ·
             {{ money(travel.nextTrip.budget) }}
           </p>
           <RouterLink class="mod-btn mod-btn--secondary mod-btn--sm open-planner" to="/trips">

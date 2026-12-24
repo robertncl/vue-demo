@@ -33,7 +33,14 @@ export const ar: Messages = {
 
   common: {
     aDay: ' في اليوم',
-    dayCount: '{count} يوم',
+    dayCount: {
+      zero: '{count} يوم',
+      one: 'يوم واحد',
+      two: 'يومان',
+      few: '{count} أيام',
+      many: '{count} يومًا',
+      other: '{count} يوم',
+    },
     best: 'الأفضل',
     now: 'الآن',
     inSeasonNow: 'في موسمها الآن',
@@ -513,7 +520,6 @@ export const ar: Messages = {
 
   planner: {
     eyebrow: 'البرنامج',
-    dayTrip: '{count} يوم',
     budget: 'الميزانية',
     spent: 'المصروف',
     remaining: 'المتبقي',

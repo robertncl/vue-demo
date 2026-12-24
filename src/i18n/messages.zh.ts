@@ -24,7 +24,10 @@ export const zh: Messages = {
 
   common: {
     aDay: ' / 天',
-    dayCount: '{count} 天',
+    dayCount: {
+      one: '{count} 天',
+      other: '{count} 天',
+    },
     best: '最佳',
     now: '正当季',
     inSeasonNow: '正当季',
@@ -417,7 +420,6 @@ export const zh: Messages = {
 
   planner: {
     eyebrow: '日程',
-    dayTrip: '{count} 天',
     budget: '预算',
     spent: '已花费',
     remaining: '剩余',

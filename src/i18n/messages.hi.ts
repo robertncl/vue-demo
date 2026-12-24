@@ -24,7 +24,10 @@ export const hi: Messages = {
 
   common: {
     aDay: ' प्रतिदिन',
-    dayCount: '{count} दिन',
+    dayCount: {
+      one: '{count} दिन',
+      other: '{count} दिन',
+    },
     best: 'सबसे अच्छा',
     now: 'अभी',
     inSeasonNow: 'अभी मौसम में',
@@ -436,7 +439,6 @@ export const hi: Messages = {
 
   planner: {
     eyebrow: 'कार्यक्रम',
-    dayTrip: '{count} दिन',
     budget: 'बजट',
     spent: 'खर्च',
     remaining: 'बाकी',

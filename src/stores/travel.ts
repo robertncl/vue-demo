@@ -117,10 +117,11 @@ export const useTravelStore = defineStore('travel', () => {
     { deep: true },
   )
 
+  /** Counts both ends, so a trip there and back on one day lasts one day. */
   function durationOf(trip: Trip | null): number {
     if (!trip || !trip.startDate || !trip.endDate) return 0
     const diff = new Date(trip.endDate).getTime() - new Date(trip.startDate).getTime()
-    return diff > 0 ? Math.round(diff / (1000 * 60 * 60 * 24)) + 1 : 0
+    return diff >= 0 ? Math.round(diff / (1000 * 60 * 60 * 24)) + 1 : 0
   }
 
   /**

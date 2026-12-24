@@ -23,7 +23,10 @@ export const ja: Messages = {
 
   common: {
     aDay: '／日',
-    dayCount: '{count}日間',
+    dayCount: {
+      one: '{count}日間',
+      other: '{count}日間',
+    },
     best: 'ベスト',
     now: '今',
     inSeasonNow: '今がシーズン',
@@ -453,7 +456,6 @@ export const ja: Messages = {
 
   planner: {
     eyebrow: '旅程表',
-    dayTrip: '{count}日間',
     budget: '予算',
     spent: '使った額',
     remaining: '残り',

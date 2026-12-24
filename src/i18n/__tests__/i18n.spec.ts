@@ -113,6 +113,8 @@ describe('i18n', () => {
 
     expect(plural('search.travellers', 1)).toBe('1 traveller')
     expect(plural('search.travellers', 2)).toBe('2 travellers')
+    expect(plural('common.dayCount', 1)).toBe('1 day')
+    expect(plural('common.dayCount', 5)).toBe('5 days')
 
     // French treats zero as singular.
     settings.setLocale('fr')
