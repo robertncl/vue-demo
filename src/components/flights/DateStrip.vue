@@ -104,6 +104,13 @@ const lowest = computed(() => {
   border-block-end-color: var(--mod-blue);
 }
 
+/* Forced colours paint transparent borders too, which would underline every day. */
+@media (forced-colors: active) {
+  .day:not(.current) {
+    border-block-end-color: Canvas;
+  }
+}
+
 .weekday {
   font-size: var(--mod-size-label);
   color: var(--mod-ink-2);

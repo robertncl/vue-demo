@@ -115,6 +115,25 @@
   --mod-ease-in-out: cubic-bezier(0.45, 0, 0.25, 1);
 }
 
+/* Forced colours (Windows contrast themes): the browser swaps every author colour
+   for the reader's palette but keeps system colours, so pointing the tokens at
+   those keeps selections, switches and chart marks visible. */
+@media (forced-colors: active) {
+  :root {
+    --mod-paper: Canvas;
+    --mod-paper-2: Canvas;
+    --mod-ink: CanvasText;
+    --mod-ink-2: CanvasText;
+    --mod-ink-3: CanvasText;
+    --mod-rule: GrayText;
+    --mod-blue: LinkText;
+    --mod-blue-hover: LinkText;
+    --mod-blue-soft: Canvas;
+    --mod-red: CanvasText;
+    --mod-data-highlight: Highlight;
+  }
+}
+
 /* --------------------------------------------------------------------------
    2. Base
    -------------------------------------------------------------------------- */
@@ -743,4 +762,21 @@ textarea.mod-input {
 .mod-breadcrumbs [aria-current='page'] {
   color: var(--mod-ink);
   font-weight: 600;
+}
+
+/* Forced colours drop box shadows, so the current-page and current-tab bars become
+   borders. Last in the file, to win over the rules above. */
+@media (forced-colors: active) {
+  .mod-tab[aria-selected='true'],
+  .mod-topbar__link[aria-current='page'] {
+    border-block-end: var(--mod-stroke-alert) solid Highlight;
+    box-shadow: none;
+  }
+  /* The browser paints a Canvas plate behind text, which would hide the Canvas text
+     on these fills. Their tokens are system colours already, so nothing is lost. */
+  .mod-btn:hover,
+  .mod-btn--primary,
+  .segmented input:checked + span {
+    forced-color-adjust: none;
+  }
 }
