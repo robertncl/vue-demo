@@ -7,6 +7,8 @@ import type { TripDraft } from '@/types/travel'
 const props = defineProps<{
   /** Pre-fills the form, e.g. when arriving from a destination page. Money is in USD. */
   prefill?: Partial<TripDraft> | null
+  /** Steps back to a secondary button when another action leads the page. */
+  quiet?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -73,78 +75,71 @@ function submit() {
 </script>
 
 <template>
-  <form class="mod-card trip-form" @submit.prevent="submit">
-    <h2>{{ t('trips.formTitle') }}</h2>
+  <form class="acme-card trip-form" @submit.prevent="submit">
+    <div class="acme-card__body stack-4">
+      <h2>{{ t('trips.formTitle') }}</h2>
 
-    <div class="mod-field">
-      <label class="mod-label" for="destination">{{ t('trips.destination') }}</label>
-      <input
-        id="destination"
-        v-model="form.destination"
-        class="mod-input"
-        type="text"
-        :placeholder="t('trips.destinationPlaceholder')"
-        required
-      />
-    </div>
-
-    <div class="field-row">
-      <div class="mod-field">
-        <label class="mod-label" for="startDate">{{ t('trips.startDate') }}</label>
-        <input id="startDate" v-model="form.startDate" class="mod-input" type="date" required />
+      <div class="acme-field">
+        <label class="acme-label" for="destination">{{ t('trips.destination') }}</label>
+        <input
+          id="destination"
+          v-model="form.destination"
+          class="acme-input"
+          type="text"
+          :placeholder="t('trips.destinationPlaceholder')"
+          required
+        />
       </div>
-      <div class="mod-field">
-        <label class="mod-label" for="endDate">{{ t('trips.endDate') }}</label>
-        <input id="endDate" v-model="form.endDate" class="mod-input" type="date" required />
+
+      <div class="field-row">
+        <div class="acme-field">
+          <label class="acme-label" for="startDate">{{ t('trips.startDate') }}</label>
+          <input id="startDate" v-model="form.startDate" class="acme-input" type="date" required />
+        </div>
+        <div class="acme-field">
+          <label class="acme-label" for="endDate">{{ t('trips.endDate') }}</label>
+          <input id="endDate" v-model="form.endDate" class="acme-input" type="date" required />
+        </div>
       </div>
-    </div>
 
-    <div class="mod-field">
-      <label class="mod-label" for="budget">
-        {{ t('trips.budget', { currency: settings.currency }) }}
-      </label>
-      <input
-        id="budget"
-        v-model.number="budget"
-        class="mod-input"
-        type="number"
-        min="0"
-        step="1"
-      />
-      <p class="mod-help">{{ t('settings.rateNote') }}</p>
-    </div>
+      <div class="acme-field">
+        <label class="acme-label" for="budget">
+          {{ t('trips.budget', { currency: settings.currency }) }}
+        </label>
+        <input
+          id="budget"
+          v-model.number="budget"
+          class="acme-input"
+          type="number"
+          min="0"
+          step="1"
+        />
+        <p class="acme-help">{{ t('settings.rateNote') }}</p>
+      </div>
 
-    <button class="mod-btn mod-btn--primary submit" type="submit">
-      {{ t('trips.addTrip') }}
-    </button>
+      <button
+        class="acme-btn submit"
+        :class="quiet ? 'acme-btn--secondary' : 'acme-btn--primary'"
+        type="submit"
+      >
+        {{ t('trips.addTrip') }}
+      </button>
+    </div>
   </form>
 </template>
 
 <style scoped>
-.trip-form {
-  display: flex;
-  flex-direction: column;
-  gap: var(--mod-space-3);
-  padding: var(--mod-space-4);
-}
-
-.trip-form h2 {
-  margin: 0;
-  font-size: var(--mod-size-heading-3);
-}
-
 .field-row {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--mod-space-3);
+  gap: var(--acme-space-3);
 }
 
-.field-row .mod-input {
-  min-width: 0;
-  width: 100%;
+.field-row .acme-input {
+  padding-inline: var(--acme-space-2);
 }
 
 .submit {
-  align-self: flex-start;
+  justify-self: start;
 }
 </style>

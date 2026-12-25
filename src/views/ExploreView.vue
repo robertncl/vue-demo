@@ -1,16 +1,31 @@
 <script setup lang="ts">
 import { computed, ref, useId, watch } from 'vue'
 import AirportInput from '@/components/flights/AirportInput.vue'
-import DealCard from '@/components/flights/DealCard.vue'
+import { RouterLink } from 'vue-router'
+import DealList from '@/components/flights/DealList.vue'
+import SeasonBadge from '@/components/common/SeasonBadge.vue'
 import { findAirport } from '@/data/airports'
 import { regions } from '@/data/destinations'
+import { useDestinationsStore } from '@/stores/destinations'
 import { useFlightsStore } from '@/stores/flights'
 import { useI18n } from '@/i18n'
-import { NIGHTS, dealsFrom, departuresInMonth, tripLengths, upcomingMonths, type TripLength } from '@/lib/deals'
-import type { Region } from '@/types/travel'
+import {
+  NIGHTS,
+  dealsFrom,
+  departuresInMonth,
+  tripLengths,
+  upcomingMonths,
+  type Deal,
+  type TripLength,
+} from '@/lib/deals'
+import { useCompact } from '@/lib/compact'
+import { toQuery } from '@/lib/flightSearch'
+import type { Destination, Region } from '@/types/travel'
 
 const flights = useFlightsStore()
-const { t, plural, date, region: regionName } = useI18n()
+const store = useDestinationsStore()
+const compact = useCompact()
+const { t, plural, money, date, duration, month: monthName, region: regionName } = useI18n()
 const uid = useId()
 
 const origin = ref(flights.homeAirport)
@@ -27,7 +42,12 @@ watch(origin, (code) => {
 })
 
 const deals = computed(() =>
-  dealsFrom(from.value, departuresInMonth(month.value, length.value), NIGHTS[length.value], flights.today),
+  dealsFrom(
+    from.value,
+    departuresInMonth(month.value, length.value),
+    NIGHTS[length.value],
+    flights.today,
+  ),
 )
 
 const shown = computed(() =>
@@ -39,105 +59,168 @@ const shown = computed(() =>
 )
 
 const fromCity = computed(() => findAirport(from.value)?.city ?? from.value)
+
+function stopsOf(deal: Deal) {
+  return deal.outbound.stops === 0
+    ? t('flights.nonstop')
+    : plural('flights.stops', deal.outbound.stops)
+}
+
+function monthsOf(destination: Destination) {
+  return destination.bestMonths.map((m) => monthName(m, true)).join(', ')
+}
 </script>
 
 <template>
   <main class="page explore">
-    <header class="head">
-      <p class="kicker">{{ t('explore.eyebrow') }}</p>
-      <h1>{{ t('explore.title', { city: fromCity }) }}</h1>
-      <p class="sub">{{ t('explore.subtitle') }}</p>
-    </header>
-
-    <form class="mod-card controls" :aria-label="t('explore.controlsLabel')" @submit.prevent>
-      <AirportInput :id="`${uid}-from`" v-model="origin" name="from" :label="t('search.from')" />
-
-      <div class="mod-field">
-        <label class="mod-label" :for="`${uid}-month`">{{ t('explore.when') }}</label>
-        <select :id="`${uid}-month`" v-model="month" class="mod-input" name="month">
-          <option v-for="option in months" :key="option" :value="option">{{ date(option, 'month') }}</option>
-        </select>
+    <section class="stack-4">
+      <div class="stack">
+        <h1>{{ t('explore.title', { city: fromCity }) }}</h1>
+        <p class="lede">{{ t('explore.subtitle') }}</p>
       </div>
 
-      <fieldset class="mod-field length">
-        <legend class="mod-label">{{ t('explore.length') }}</legend>
-        <div class="segmented">
-          <label v-for="option in tripLengths" :key="option">
-            <input v-model="length" class="mod-visually-hidden" type="radio" :name="`${uid}-length`" :value="option" />
-            <span>{{ t(`explore.length_${option}`) }}</span>
+      <form class="acme-card controls" :aria-label="t('explore.controlsLabel')" @submit.prevent>
+        <div class="acme-card__body stack-4">
+          <div class="fields">
+            <AirportInput
+              :id="`${uid}-from`"
+              v-model="origin"
+              name="from"
+              :label="t('search.from')"
+            />
+
+            <div class="acme-field">
+              <label class="acme-label" :for="`${uid}-month`">{{ t('explore.when') }}</label>
+              <select :id="`${uid}-month`" v-model="month" class="acme-input" name="month">
+                <option v-for="option in months" :key="option" :value="option">
+                  {{ date(option, 'month') }}
+                </option>
+              </select>
+            </div>
+
+            <div class="acme-field">
+              <label class="acme-label" :for="`${uid}-length`">{{ t('explore.length') }}</label>
+              <select :id="`${uid}-length`" v-model="length" class="acme-input" name="length">
+                <option v-for="option in tripLengths" :key="option" :value="option">
+                  {{ t(`explore.length_${option}`) }}
+                </option>
+              </select>
+            </div>
+
+            <div class="acme-field">
+              <label class="acme-label" :for="`${uid}-region`">{{
+                t('destinations.region')
+              }}</label>
+              <select :id="`${uid}-region`" v-model="region" class="acme-input" name="region">
+                <option value="all">{{ t('destinations.allRegions') }}</option>
+                <option v-for="option in regions" :key="option" :value="option">
+                  {{ regionName(option) }}
+                </option>
+              </select>
+            </div>
+          </div>
+
+          <label class="acme-switch">
+            <input v-model="nonstopOnly" type="checkbox" name="nonstop" />
+            {{ t('explore.nonstopOnly') }}
           </label>
         </div>
-      </fieldset>
+      </form>
+    </section>
 
-      <div class="mod-field">
-        <label class="mod-label" :for="`${uid}-region`">{{ t('destinations.region') }}</label>
-        <select :id="`${uid}-region`" v-model="region" class="mod-input" name="region">
-          <option value="all">{{ t('destinations.allRegions') }}</option>
-          <option v-for="option in regions" :key="option" :value="option">{{ regionName(option) }}</option>
-        </select>
+    <section class="stack-4">
+      <div class="split">
+        <h2 :id="`${uid}-count`" aria-live="polite">
+          {{ plural('explore.count', shown.length) }}
+        </h2>
+        <p class="small muted">{{ t('explore.priceNote') }}</p>
       </div>
 
-      <label class="mod-switch nonstop">
-        <input v-model="nonstopOnly" type="checkbox" name="nonstop" />
-        {{ t('explore.nonstopOnly') }}
-      </label>
-    </form>
+      <DealList v-if="shown.length && compact" :deals="shown" />
 
-    <p class="count" aria-live="polite">
-      {{ plural('explore.count', shown.length) }} {{ t('explore.priceNote') }}
-    </p>
+      <div
+        v-else-if="shown.length"
+        class="framed framed--scroll"
+        tabindex="0"
+        role="region"
+        :aria-labelledby="`${uid}-count`"
+      >
+        <table class="acme-table deals" :aria-labelledby="`${uid}-count`">
+          <thead>
+            <tr>
+              <th scope="col">{{ t('destinations.colDestination') }}</th>
+              <th scope="col">{{ t('explore.colDates') }}</th>
+              <th scope="col">{{ t('explore.colFlight') }}</th>
+              <th scope="col">{{ t('destinations.colMonths') }}</th>
+              <th scope="col" class="acme-table__num" aria-sort="ascending">
+                {{ t('search.trip_round') }}
+              </th>
+              <th scope="col">
+                <span class="acme-visually-hidden">{{ t('common.actions') }}</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="deal in shown" :key="deal.destination.slug" class="deal-row">
+              <th scope="row">
+                <RouterLink class="row-name" :to="`/destinations/${deal.destination.slug}`">
+                  {{ deal.destination.name }}
+                </RouterLink>
+                <span class="row-sub">
+                  {{ deal.destination.country }} · {{ regionName(deal.destination.region) }}
+                </span>
+              </th>
+              <td class="num">
+                {{ date(deal.search.depart, 'day') }} – {{ date(deal.search.return!, 'day') }}
+              </td>
+              <td>
+                {{ stopsOf(deal) }}
+                <span class="row-sub">{{ duration(deal.outbound.durationMin) }}</span>
+              </td>
+              <td>
+                <SeasonBadge v-if="store.inSeason(deal.destination)" />
+                <span class="row-sub">{{ monthsOf(deal.destination) }}</span>
+              </td>
+              <td class="acme-table__num row-name amount">{{ money(deal.total) }}</td>
+              <td>
+                <div class="row-actions">
+                  <RouterLink
+                    class="acme-btn acme-btn--secondary acme-btn--sm"
+                    :to="{ path: '/flights', query: toQuery(deal.search) }"
+                  >
+                    {{ t('deals.viewFlights') }}
+                    <span class="acme-visually-hidden">{{
+                      t('deals.toPlace', { name: deal.destination.name })
+                    }}</span>
+                  </RouterLink>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
 
-    <div v-if="shown.length" class="card-grid">
-      <DealCard v-for="deal in shown" :key="deal.destination.slug" :deal="deal" />
-    </div>
-    <div v-else class="mod-card empty-state">
-      <h2>{{ t('explore.emptyTitle') }}</h2>
-      <p class="muted">{{ t('explore.emptyBody') }}</p>
-    </div>
+      <div v-else class="acme-card empty-state">
+        <h3>{{ t('explore.emptyTitle') }}</h3>
+        <p class="muted">{{ t('explore.emptyBody') }}</p>
+      </div>
+    </section>
   </main>
 </template>
 
 <style scoped>
-.head {
-  margin-bottom: var(--mod-space-4);
-}
-
-.head h1 {
-  margin: var(--mod-space-2) 0 0;
-}
-
-.sub {
-  margin: var(--mod-space-2) 0 0;
-  color: var(--mod-ink-2);
-  max-width: 60ch;
-}
-
+/* The airport field's suggestions hang below the card. */
 .controls {
-  flex-direction: row;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: var(--mod-space-3);
-  padding: var(--mod-space-3) var(--mod-space-4);
   overflow: visible;
 }
 
-.controls > :first-child {
-  flex: 1 1 220px;
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: var(--acme-space-4);
 }
 
-.length {
-  margin: 0;
-  padding: 0;
-  border: none;
-}
-
-.nonstop {
-  min-height: 2.5rem;
-}
-
-.count {
-  margin: var(--mod-space-4) 0 var(--mod-space-3);
-  font-size: var(--mod-size-small);
-  color: var(--mod-ink-2);
+.deals {
+  min-inline-size: 860px;
 }
 </style>

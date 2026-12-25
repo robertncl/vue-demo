@@ -31,13 +31,13 @@ export const en = {
     language: 'Language',
     currency: 'Currency',
     rateNote: 'Converted from USD at fixed reference rates.',
+    label: 'Language and currency',
   },
 
   common: {
     aDay: ' a day',
     dayCount: '{count} days',
     best: 'Best',
-    now: 'now',
     inSeasonNow: 'In season now',
     reset: 'Clear all',
     remove: 'Remove',
@@ -45,7 +45,6 @@ export const en = {
     actions: 'Actions',
     close: 'Close',
     cancel: 'Cancel',
-    range: '{from} → {to}',
   },
 
   media: {
@@ -53,7 +52,6 @@ export const en = {
   },
 
   home: {
-    eyebrow: 'Flights',
     title: 'Find your flight',
     lede: 'Compare fares across dates, see whether today’s price is a good one, and track a route until it drops.',
     dealsTitle: 'Cheap flights from {city}',
@@ -132,7 +130,6 @@ export const en = {
     emissionsTypical: 'Typical emissions',
     rowLabel:
       '{airline}. Leaves {from} at {departs}, arrives {to} at {arrives}. {duration}, {stops}. {price} {note}.',
-    travelTime: 'Travel time: {duration}',
     layover: '{duration} layover · {city} ({code})',
     overnight: 'Overnight',
     legroom: 'Legroom {inches} in',
@@ -142,7 +139,6 @@ export const en = {
     select: 'Select flight',
     trackPrices: 'Track prices',
     trackingOn: 'You’re tracking this search.',
-    trackingOff: 'See how the cheapest fare moves.',
     seeTracked: 'See tracked flights',
     stepsLabel: 'Booking steps',
     stepDepart: 'Departing flight',
@@ -179,6 +175,8 @@ export const en = {
     noReturnBody: 'Nothing flies home on {date}. Try another return date.',
     startTitle: 'Where to?',
     startBody: 'Choose an origin, a destination and your dates to see flights.',
+    changeSearch: 'Change search',
+    filterSort: 'Filter and sort',
   },
 
   filters: {
@@ -215,6 +213,7 @@ export const en = {
     departAxis: 'Departure ↓',
     returnAxis: 'Return →',
     gridCell: 'Leave {depart}, return {ret}: {price}',
+    sameLength: 'Each price keeps the trip the same length.',
   },
 
   graph: {
@@ -226,10 +225,11 @@ export const en = {
     departure: 'Departure',
     cheapest: 'Cheapest',
     lowestLabel: 'Lowest {price}',
+    miniTitle: 'Cheapest fare by departure',
+    lowestOn: 'The lowest is {price}, leaving {date}.',
   },
 
   insights: {
-    eyebrow: 'Price insights',
     title_low: 'Prices are currently low',
     title_typical: 'Prices are currently typical',
     title_high: 'Prices are currently high',
@@ -241,6 +241,8 @@ export const en = {
     typical: 'Typical',
     high: 'High',
     meterLabel: 'Current price {current}; typical range {low} to {high}',
+    cheaperDay: 'Leave on {date} and pay {price}. That’s {amount} less.',
+    switchTo: 'Switch to {date}',
   },
 
   booking: {
@@ -262,10 +264,10 @@ export const en = {
     missingBody:
       'The schedule may have changed since the link was made. Search again for the latest flights.',
     searchAgain: 'Search again',
+    discount: 'Round trip discount',
   },
 
   explore: {
-    eyebrow: 'Explore',
     title: 'Where can you go from {city}?',
     subtitle:
       'Every destination with a guide, priced for the cheapest round trip in the month you choose.',
@@ -276,10 +278,12 @@ export const en = {
     length_week: '1 week',
     length_fortnight: '2 weeks',
     nonstopOnly: 'Nonstop only',
-    count: plural({ one: '{count} destination.', other: '{count} destinations.' }),
+    count: plural({ one: '{count} destination', other: '{count} destinations' }),
     priceNote: 'Economy, one adult, cheapest dates first.',
     emptyTitle: 'Nothing matches',
     emptyBody: 'Try another month or region, or allow flights with stops.',
+    colDates: 'Dates',
+    colFlight: 'Flight',
   },
 
   deals: {
@@ -289,7 +293,6 @@ export const en = {
   },
 
   tracked: {
-    eyebrow: 'Price tracking',
     title: 'Tracked flights',
     subtitle:
       'Searches you follow, with today’s cheapest fare and how it has moved over the last 30 days.',
@@ -321,7 +324,6 @@ export const en = {
   },
 
   destinations: {
-    eyebrow: 'Catalog',
     title: 'Destinations',
     resultCount: '{count} of {total} destinations',
     sortNote: 'Sorted by daily budget, cheapest first.',
@@ -397,7 +399,6 @@ export const en = {
   },
 
   wishlist: {
-    eyebrow: 'Shortlist',
     title: 'Saved destinations',
     subtitle:
       'Side by side, on price and season. Kept in this browser until you turn one into a trip.',
@@ -408,7 +409,6 @@ export const en = {
   },
 
   trips: {
-    eyebrow: 'Planner',
     title: 'Trips',
     subtitle:
       'Dates, a budget, then the days. Costs roll up as you add plans; everything is saved in this browser.',
@@ -420,7 +420,7 @@ export const en = {
     budget: 'Budget ({currency})',
     addTrip: 'Add trip',
     yourTrips: 'Your trips',
-    noTrips: 'No trips yet. Add one above, or book a flight and add it to your trips.',
+    noTrips: 'No trips yet. Add one below, or book a flight and add it to your trips.',
     tripMeta: '{count} activities · {spent} of {budget}',
     removeTrip: 'Delete the trip to {name}',
     deleteWarning: 'This deletes the trip, its activities and its budget. This can’t be undone.',
@@ -462,10 +462,10 @@ export const en = {
     empty: 'Nothing planned yet. Add the first thing above.',
     dayLabel: 'Day {n}',
     removeActivity: 'Remove {name}',
+    used: '{percent}% of the budget is planned.',
   },
 
   about: {
-    eyebrow: 'About',
     title: 'About Wanderlog',
     lede: 'A flight search and travel planner: compare fares across dates, track the routes you care about, then turn a flight into a dated, budgeted trip with a guide to go with it.',
     whatTitle: 'What it does',

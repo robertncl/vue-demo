@@ -16,6 +16,7 @@ import {
   sortOptions,
   tripTotal,
 } from '../flights'
+import { nearestCheaperDay } from '../flights'
 import { addDays } from '../dates'
 import type { FlightSearch } from '@/types/flights'
 
@@ -208,5 +209,43 @@ describe('sortOptions', () => {
     const before = options.map((o) => o.id)
     sortOptions(options, 'cheapest')
     expect(options.map((o) => o.id)).toEqual(before)
+  })
+})
+
+describe('nearestCheaperDay', () => {
+  it('suggests the closest day that saves at least 5%, and nothing when none does', () => {
+    const observed = '2026-10-17'
+    let suggested = 0
+    for (let day = 10; day < 28; day++) {
+      const search = {
+        trip: 'oneway' as const,
+        from: 'LHR',
+        to: 'KIX',
+        depart: `2026-11-${day}`,
+        adults: 1,
+        children: 0,
+        infants: 0,
+        cabin: 'economy' as const,
+      }
+      const current = cheapestTotal(search, observed)!
+      const nearby = [-3, -2, -1, 1, 2, 3]
+        .map((offset) => {
+          const date = `2026-11-${day + offset}`.replace(/-(\d)$/, '-0$1')
+          return { distance: Math.abs(offset), total: cheapestTotal(search, observed, date)! }
+        })
+        .filter(({ total }) => total !== null && current - total >= current * 0.05)
+      const best = nearestCheaperDay(search, observed)
+      if (!nearby.length) {
+        expect(best).toBeNull()
+        continue
+      }
+      suggested++
+      const closest = Math.min(...nearby.map(({ distance }) => distance))
+      const cheapest = Math.min(
+        ...nearby.filter(({ distance }) => distance === closest).map(({ total }) => total),
+      )
+      expect(best).toMatchObject({ total: cheapest, saving: current - cheapest })
+    }
+    expect(suggested).toBeGreaterThan(0)
   })
 })

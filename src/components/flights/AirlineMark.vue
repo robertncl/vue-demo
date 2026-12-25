@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * Stands in for an airline logo: the carrier code on a flat paper-2 well. Modernist
+ * Stands in for an airline logo: the carrier code on a flat Graphite tile. ACME
  * allows no third-party colour, and the airlines are fictional anyway. The
  * airline's name is always printed beside it, so the mark is decorative.
  */
@@ -22,14 +22,13 @@ defineProps<{
   display: inline-grid;
   place-items: center;
   flex: none;
-  inline-size: 2.25rem;
-  block-size: 2.25rem;
-  border: 1px solid var(--mod-rule);
-  border-radius: var(--mod-radius-none);
-  background: var(--mod-paper-2);
-  color: var(--mod-ink-2);
-  font: 600 var(--mod-size-label) / 1 var(--mod-font-sans);
-  letter-spacing: 0.04em;
+  inline-size: 2.5rem;
+  block-size: 2rem;
+  border: 1px solid var(--acme-color-border);
+  border-radius: var(--acme-radius-sm);
+  background: var(--acme-color-surface);
+  color: var(--acme-color-text-muted);
+  font: 600 var(--acme-text-xs) / 1 var(--acme-font-mono);
 }
 
 .more {
@@ -37,9 +36,9 @@ defineProps<{
   inset-block-end: -0.4rem;
   inset-inline-end: -0.4rem;
   padding: 0 0.25rem;
-  border-radius: var(--mod-radius-none);
-  background: var(--mod-paper);
-  border: 1px solid var(--mod-rule);
+  border-radius: var(--acme-radius-full);
+  background: var(--acme-color-surface-raised);
+  border: 1px solid var(--acme-color-border);
   font-size: 0.625rem;
   line-height: 1.4;
 }

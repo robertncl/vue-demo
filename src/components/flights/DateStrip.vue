@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { addDays } from '@/lib/dates'
 import { priceCalendar } from '@/lib/flights'
+import StatusIcon from '@/components/common/StatusIcon.vue'
 import { useI18n } from '@/i18n'
 import type { FlightSearch } from '@/types/flights'
 
@@ -25,13 +26,29 @@ const days = computed(() => {
 })
 
 const lowest = computed(() => {
-  const totals = days.value.map((day) => day.total).filter((total): total is number => total !== null)
+  const totals = days.value
+    .map((day) => day.total)
+    .filter((total): total is number => total !== null)
   return totals.length ? Math.min(...totals) : null
 })
+
+/** On a phone the week is wider than the screen; keep the searched day in the middle of it. */
+const strip = ref<HTMLElement | null>(null)
+
+function centreCurrent() {
+  const day = strip.value?.querySelector('[aria-current="date"]')
+  if (!strip.value || !day) return
+  const box = strip.value.getBoundingClientRect()
+  const { left, width } = day.getBoundingClientRect()
+  strip.value.scrollLeft += left + width / 2 - (box.left + box.width / 2)
+}
+
+onMounted(centreCurrent)
+watch(() => props.search.depart, centreCurrent, { flush: 'post' })
 </script>
 
 <template>
-  <ol class="date-strip" :aria-label="t('dates.stripLabel')">
+  <ol ref="strip" class="date-strip" :aria-label="t('dates.stripLabel')">
     <li v-for="day in days" :key="day.date">
       <button
         class="day"
@@ -41,12 +58,17 @@ const lowest = computed(() => {
         :disabled="day.total === null"
         @click="emit('pick', day.date)"
       >
-        <span class="weekday">{{ date(day.date, 'weekday') }}</span>
-        <span class="when">{{ date(day.date, 'day') }}</span>
-        <span class="amount num" :class="{ lowest: day.total !== null && day.total === lowest }">
+        <span class="when">{{ date(day.date) }}</span>
+        <span class="amount num">
           {{ day.total === null ? t('dates.noFlights') : money(day.total) }}
         </span>
-        <span v-if="day.total !== null && day.total === lowest" class="tag">{{ t('dates.lowest') }}</span>
+        <span
+          v-if="day.total !== null && day.total === lowest"
+          class="acme-badge acme-badge--success"
+        >
+          <StatusIcon variant="success" :size="12" />
+          {{ t('dates.lowest') }}
+        </span>
       </button>
     </li>
   </ol>
@@ -55,43 +77,45 @@ const lowest = computed(() => {
 <style scoped>
 .date-strip {
   display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(6.75rem, 1fr);
   margin: 0;
   padding: 0;
+  overflow-x: auto;
   list-style: none;
-  border: 1px solid var(--mod-rule);
-  border-radius: var(--mod-radius-none);
-  background: var(--mod-paper);
-  overflow: hidden;
+  border: 1px solid var(--acme-color-border);
+  border-radius: var(--acme-radius-lg);
+  background: var(--acme-color-surface-raised);
 }
 
 .date-strip li + li {
-  border-inline-start: 1px solid var(--mod-rule);
+  border-inline-start: 1px solid var(--acme-color-border);
 }
 
 .day {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.125rem;
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: var(--acme-space-1);
   inline-size: 100%;
   block-size: 100%;
-  padding: var(--mod-space-2) var(--mod-space-1);
-  border: none;
-  border-block-end: 2px solid transparent;
+  min-block-size: 5.5rem;
+  padding: var(--acme-space-3);
+  border: 0;
   background: none;
-  font: inherit;
-  color: inherit;
+  font: 400 var(--acme-text-xs) / var(--acme-leading-normal) var(--acme-font-sans);
+  color: var(--acme-color-text-muted);
+  text-align: start;
   cursor: pointer;
 }
 
 .day:hover:not(:disabled) {
-  background: var(--mod-paper-2);
+  background: var(--acme-color-surface);
 }
 
 .day:disabled {
   cursor: default;
-  color: var(--mod-ink-3);
+  color: var(--acme-color-text-subtle);
 }
 
 .day:focus-visible {
@@ -99,39 +123,18 @@ const lowest = computed(() => {
 }
 
 /* The searched date is a selection: the Blue underline and wash. */
-.day.current {
-  background: var(--mod-blue-soft);
-  border-block-end-color: var(--mod-blue);
-}
-
-.weekday {
-  font-size: var(--mod-size-label);
-  color: var(--mod-ink-2);
-}
-
-.when {
-  font-size: var(--mod-size-small);
-  font-weight: 600;
+.day.current,
+.day.current:hover {
+  background: var(--acme-color-selected-soft);
+  box-shadow: inset 0 -2px 0 var(--acme-color-selected);
 }
 
 .amount {
-  font-size: var(--mod-size-small);
-}
-
-.amount.lowest {
+  font-size: var(--acme-text-sm);
   font-weight: 600;
 }
 
-.tag {
-  font-size: var(--mod-size-label);
-  font-weight: 600;
-  color: var(--mod-ink-2);
-}
-
-@media (max-width: 560px) {
-  .date-strip {
-    grid-template-columns: repeat(7, minmax(4.5rem, 1fr));
-    overflow-x: auto;
-  }
+.day:not(:disabled) .amount {
+  color: var(--acme-color-text);
 }
 </style>

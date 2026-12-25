@@ -99,7 +99,7 @@ describe('Flights', () => {
   it('tracks a search and follows it on the tracked page', () => {
     cy.get('input[name="to"]').type('KEF')
     cy.contains('button', 'Search flights').click()
-    cy.contains('.mod-switch', 'Track prices').find('input').check()
+    cy.contains('.acme-switch', 'Track prices').find('input').check()
     cy.contains('You’re tracking this search.')
     cy.contains('.nav a', 'Tracked').should('contain', '1').click()
 
@@ -123,15 +123,15 @@ describe('Flights', () => {
   it('explores destinations by month and opens their flights', () => {
     cy.contains('.nav a', 'Explore').click()
     cy.contains('h1', 'Where can you go from New York?')
-    cy.get('.deal-card').should('have.length.greaterThan', 5)
+    cy.get('.deal-row').should('have.length.greaterThan', 5)
 
     cy.get('select[name="region"]').select('Asia')
-    cy.get('.deal-card').should(($cards) => {
+    cy.get('.deal-row').should(($cards) => {
       expect($cards.length).to.be.greaterThan(0)
       $cards.each((_, card) => expect(card.textContent).to.contain('Asia'))
     })
 
-    cy.get('.deal-card').first().contains('a', 'View flights').click()
+    cy.get('.deal-row').first().contains('a', 'View flights').click()
     cy.location('pathname').should('eq', '/flights')
     cy.get('.flight-row').should('exist')
   })

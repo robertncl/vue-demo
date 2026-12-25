@@ -1,16 +1,19 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
+import { useDestinationsStore } from '@/stores/destinations'
 import { useTravelStore } from '@/stores/travel'
 import { useI18n } from '@/i18n'
 import TripForm from '@/components/travel/TripForm.vue'
 import TripList from '@/components/travel/TripList.vue'
 import ItineraryPlanner from '@/components/travel/ItineraryPlanner.vue'
+import ModalDialog from '@/components/flights/ModalDialog.vue'
 import StatusIcon from '@/components/common/StatusIcon.vue'
-import type { TripDraft } from '@/types/travel'
+import type { Trip, TripDraft } from '@/types/travel'
 
 const route = useRoute()
 const travel = useTravelStore()
+const destinations = useDestinationsStore()
 const { t, plural, money } = useI18n()
 
 /** Destination pages link here with the trip details pre-filled. Budget is in USD. */
@@ -47,25 +50,44 @@ const overBudget = computed(() => {
     }),
   }
 })
+
+/** The guide for the open trip, when its destination is one the catalog covers. */
+const guide = computed(() => {
+  const place = travel.selectedTrip?.destination.split(',')[0]!.trim().toLowerCase()
+  return destinations.catalog.find((d) => d.name.toLowerCase() === place) ?? null
+})
+
+/** Deleting is permanent, so it asks first (ACME: destructive actions confirm). */
+const confirmDialog = ref<InstanceType<typeof ModalDialog> | null>(null)
+const pending = ref<Trip | null>(null)
+
+function askToDelete(trip: Trip) {
+  pending.value = trip
+  confirmDialog.value?.open()
+}
+
+function confirmDelete(close: () => void) {
+  if (pending.value) travel.removeTrip(pending.value.id)
+  close()
+}
 </script>
 
 <template>
   <main class="page trips">
-    <header class="head">
-      <p class="kicker">{{ t('trips.eyebrow') }}</p>
+    <div class="stack">
       <h1>{{ t('trips.title') }}</h1>
-      <p class="sub">{{ t('trips.subtitle') }}</p>
-    </header>
+      <p class="lede">{{ t('trips.subtitle') }}</p>
+    </div>
 
-    <div v-if="overBudget" class="mod-alert mod-alert--warning over-alert" role="status">
-      <span class="mod-alert__icon"><StatusIcon variant="warning" /></span>
+    <div v-if="overBudget" class="acme-alert acme-alert--warning over-alert" role="status">
+      <span class="acme-alert__icon"><StatusIcon variant="warning" /></span>
       <div class="over-text">
-        <p class="mod-alert__title">{{ overBudget.title }}</p>
+        <p class="acme-alert__title">{{ overBudget.title }}</p>
         <p>{{ overBudget.body }}</p>
       </div>
       <button
         v-if="overBudget.trip && overBudget.trip.id !== travel.selectedTripId"
-        class="mod-btn mod-btn--secondary mod-btn--sm over-open"
+        class="acme-btn acme-btn--secondary acme-btn--sm over-open"
         type="button"
         @click="travel.selectTrip(overBudget.trip.id)"
       >
@@ -74,18 +96,16 @@ const overBudget = computed(() => {
     </div>
 
     <div class="layout">
-      <aside>
-        <TripForm :prefill="prefill" @create="travel.addTrip" />
-        <TripList
-          :trips="travel.trips"
-          :selected-trip-id="travel.selectedTripId"
-          @select="travel.selectTrip"
-          @remove="travel.removeTrip"
-        />
-      </aside>
+      <TripList
+        class="list"
+        :trips="travel.trips"
+        :selected-trip-id="travel.selectedTripId"
+        @select="travel.selectTrip"
+      />
 
       <ItineraryPlanner
         v-if="travel.selectedTrip"
+        class="planner"
         :trip="travel.selectedTrip"
         :spent-amount="travel.spentAmount"
         :remaining-budget="travel.remainingBudget"
@@ -93,39 +113,62 @@ const overBudget = computed(() => {
         :budget-used-percent="travel.budgetUsedPercent"
         @add-activity="travel.addActivity"
         @remove-activity="travel.removeActivity"
-      />
+      >
+        <template #actions>
+          <RouterLink
+            v-if="guide"
+            class="acme-btn acme-btn--secondary acme-btn--sm"
+            :to="`/destinations/${guide.slug}`"
+          >
+            {{ t('card.readGuide') }}
+          </RouterLink>
+          <button
+            class="acme-btn acme-btn--ghost acme-btn--sm delete-trip"
+            type="button"
+            :aria-label="t('trips.removeTrip', { name: travel.selectedTrip.destination })"
+            @click="askToDelete(travel.selectedTrip)"
+          >
+            {{ t('common.delete') }}
+          </button>
+        </template>
+      </ItineraryPlanner>
 
-      <div v-else class="mod-card empty-state">
+      <div v-else class="acme-card empty-state planner">
         <h2>{{ t('trips.nothingSelected') }}</h2>
         <p class="muted">{{ t('trips.selectPrompt') }}</p>
-        <RouterLink class="mod-btn mod-btn--secondary" to="/destinations">
+        <RouterLink class="acme-btn acme-btn--secondary" to="/destinations">
           {{ t('trips.findDestination') }}
         </RouterLink>
       </div>
+
+      <TripForm
+        class="form"
+        :prefill="prefill"
+        :quiet="Boolean(travel.selectedTrip)"
+        @create="travel.addTrip"
+      />
     </div>
+
+    <ModalDialog
+      ref="confirmDialog"
+      size="sm"
+      :title="t('trips.removeTrip', { name: pending?.destination ?? '' })"
+      @close="pending = null"
+    >
+      <p>{{ t('trips.deleteWarning') }}</p>
+      <template #footer="{ close }">
+        <button class="acme-btn acme-btn--secondary" type="button" @click="close">
+          {{ t('common.cancel') }}
+        </button>
+        <button class="acme-btn acme-btn--danger" type="button" @click="confirmDelete(close)">
+          {{ t('trips.removeTrip', { name: pending?.destination ?? '' }) }}
+        </button>
+      </template>
+    </ModalDialog>
   </main>
 </template>
 
 <style scoped>
-.head {
-  margin-bottom: var(--mod-space-4);
-}
-
-.head h1 {
-  margin: var(--mod-space-2) 0 0;
-}
-
-.sub {
-  margin: var(--mod-space-2) 0 0;
-  color: var(--mod-ink-2);
-  max-width: 60ch;
-}
-
-.over-alert {
-  align-items: flex-start;
-  margin-bottom: var(--mod-space-4);
-}
-
 .over-text {
   flex: 1;
   min-width: 0;
@@ -138,29 +181,23 @@ const overBudget = computed(() => {
 
 .layout {
   display: grid;
-  grid-template-columns: 320px minmax(0, 1fr);
-  gap: var(--mod-space-5);
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--acme-space-8);
   align-items: start;
 }
 
-aside {
-  display: flex;
-  flex-direction: column;
-  gap: var(--mod-space-4);
-}
-
-.empty-state h2 {
-  margin: 0 0 var(--mod-space-2);
-  font-size: var(--mod-size-heading-3);
-}
-
-.empty-state p {
-  margin: 0 0 var(--mod-space-4);
-}
-
-@media (max-width: 900px) {
+/* The list and the form share a rail; the open trip fills the rest. */
+@media (min-width: 1024px) {
   .layout {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template: auto 1fr / 320px minmax(0, 1fr);
+  }
+
+  .planner {
+    grid-area: 1 / 2 / span 2;
+  }
+
+  .form {
+    grid-area: 2 / 1;
   }
 }
 </style>

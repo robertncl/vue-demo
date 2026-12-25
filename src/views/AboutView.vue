@@ -20,17 +20,18 @@ const built = ['built1', 'built2', 'built3', 'built4', 'built5', 'built6']
 
 <template>
   <main class="page page--narrow about">
-    <p class="kicker">{{ t('about.eyebrow') }}</p>
-    <h1>{{ t('about.title') }}</h1>
-    <p class="lede">{{ t('about.lede') }}</p>
+    <div class="stack">
+      <h1>{{ t('about.title') }}</h1>
+      <p class="lede">{{ t('about.lede') }}</p>
+    </div>
 
-    <section>
-      <h2>{{ t('about.whatTitle') }}</h2>
-      <div class="mod-card table-card">
-        <table class="mod-table">
+    <section class="stack-4">
+      <h2 id="about-what">{{ t('about.whatTitle') }}</h2>
+      <div class="framed framed--stack">
+        <table class="acme-table" aria-labelledby="about-what">
           <tbody>
             <tr v-for="key in features" :key="key">
-              <th scope="row">{{ t(`about.${key}Label`) }}</th>
+              <th scope="row" class="label row-name">{{ t(`about.${key}Label`) }}</th>
               <td>{{ t(`about.${key}Body`) }}</td>
             </tr>
           </tbody>
@@ -38,69 +39,40 @@ const built = ['built1', 'built2', 'built3', 'built4', 'built5', 'built6']
       </div>
     </section>
 
-    <section>
+    <section class="stack-4">
       <h2>{{ t('about.builtTitle') }}</h2>
-      <div class="mod-card table-card">
-        <table class="mod-table">
-          <tbody>
-            <tr v-for="key in built" :key="key">
-              <td>{{ t(`about.${key}`) }}</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+      <ul class="built">
+        <li v-for="key in built" :key="key">{{ t(`about.${key}`) }}</li>
+      </ul>
     </section>
 
-    <section>
+    <section class="stack">
       <h2>{{ t('about.dataTitle') }}</h2>
-      <p class="muted">{{ t('about.dataBody') }}</p>
+      <p>{{ t('about.dataBody') }}</p>
     </section>
 
-    <section>
+    <section class="stack">
       <h2>{{ t('about.ratesTitle') }}</h2>
-      <p class="muted">{{ t('about.ratesBody') }}</p>
+      <p>{{ t('about.ratesBody') }}</p>
     </section>
 
-    <section>
+    <section class="stack">
       <h2>{{ t('about.flightsDataTitle') }}</h2>
-      <p class="muted">{{ t('about.flightsDataBody') }}</p>
+      <p>{{ t('about.flightsDataBody') }}</p>
     </section>
   </main>
 </template>
 
 <style scoped>
-h1 {
-  margin: var(--mod-space-2) 0 0;
+.label {
+  inline-size: 28%;
+  font-weight: 600;
 }
 
-.lede {
-  margin: var(--mod-space-3) 0 0;
-  font-size: var(--mod-size-heading-3);
-  color: var(--mod-ink-2);
-  text-wrap: pretty;
-}
-
-section {
-  margin-top: var(--mod-space-6);
-}
-
-section h2 {
-  margin: 0 0 var(--mod-space-3);
-  font-size: var(--mod-size-heading-2);
-}
-
-section p {
+.built {
+  display: grid;
+  gap: var(--acme-space-2);
   margin: 0;
-  text-wrap: pretty;
-}
-
-th {
-  width: 12rem;
-  text-transform: none;
-  letter-spacing: 0;
-  font-size: var(--mod-size-small);
-  font-weight: 400;
-  color: var(--mod-ink-2);
-  border-block-end: 1px solid var(--mod-rule);
+  padding-inline-start: var(--acme-space-5);
 }
 </style>

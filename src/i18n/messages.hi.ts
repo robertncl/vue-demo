@@ -20,13 +20,13 @@ export const hi: Messages = {
     language: 'भाषा',
     currency: 'मुद्रा',
     rateNote: 'तय संदर्भ दरों पर USD से बदला गया।',
+    label: 'भाषा और मुद्रा',
   },
 
   common: {
     aDay: ' प्रतिदिन',
     dayCount: '{count} दिन',
     best: 'सबसे अच्छा',
-    now: 'अभी',
     inSeasonNow: 'अभी मौसम में',
     reset: 'सब हटाएँ',
     remove: 'हटाएँ',
@@ -34,7 +34,6 @@ export const hi: Messages = {
     actions: 'कार्रवाइयाँ',
     close: 'बंद करें',
     cancel: 'रद्द करें',
-    range: '{from} → {to}',
   },
 
   media: {
@@ -42,7 +41,6 @@ export const hi: Messages = {
   },
 
   home: {
-    eyebrow: 'फ़्लाइट',
     title: 'अपनी फ़्लाइट खोजें',
     lede: 'अलग-अलग तारीखों के किराए की तुलना करें, देखें कि आज का दाम अच्छा है या नहीं, और किसी रूट को तब तक ट्रैक करें जब तक दाम न गिरे।',
     dealsTitle: '{city} से सस्ती फ़्लाइट',
@@ -57,8 +55,7 @@ export const hi: Messages = {
     tool_graphTitle: 'किराया ग्राफ़',
     tool_graphBody: 'दो महीनों की रवानगियाँ एक चार्ट पर, ताकि सस्ता हफ़्ता तुरंत दिखे।',
     tool_trackTitle: 'किराया ट्रैक करें',
-    tool_trackBody:
-      'किसी खोज को फ़ॉलो करें और देखें कि पिछले महीने में उसका सबसे कम किराया कैसे बदला।',
+    tool_trackBody: 'किसी खोज को फ़ॉलो करें और देखें कि पिछले महीने में उसका सबसे कम किराया कैसे बदला।',
   },
 
   search: {
@@ -121,7 +118,6 @@ export const hi: Messages = {
     emissionsTypical: 'सामान्य उत्सर्जन',
     rowLabel:
       '{airline}। {from} से {departs} बजे रवाना, {to} में {arrives} बजे पहुँचे। {duration}, {stops}। {price} {note}।',
-    travelTime: 'यात्रा समय: {duration}',
     layover: '{duration} का ठहराव · {city} ({code})',
     overnight: 'रात भर',
     legroom: 'पैरों की जगह {inches} इंच',
@@ -131,7 +127,6 @@ export const hi: Messages = {
     select: 'फ़्लाइट चुनें',
     trackPrices: 'किराया ट्रैक करें',
     trackingOn: 'आप यह खोज ट्रैक कर रहे हैं।',
-    trackingOff: 'देखें कि सबसे कम किराया कैसे बदलता है।',
     seeTracked: 'ट्रैक की गई फ़्लाइट देखें',
     stepsLabel: 'बुकिंग के चरण',
     stepDepart: 'जाने की फ़्लाइट',
@@ -153,8 +148,7 @@ export const hi: Messages = {
     resultCount: { one: '{count} फ़्लाइट', other: '{count} फ़्लाइट' },
     priceNote: {
       one: 'किराया {count} यात्री के लिए है और इसमें कर व शुल्क शामिल हैं। सामान शुल्क अलग से लग सकता है।',
-      other:
-        'किराया {count} यात्रियों के लिए है और इसमें कर व शुल्क शामिल हैं। सामान शुल्क अलग से लग सकता है।',
+      other: 'किराया {count} यात्रियों के लिए है और इसमें कर व शुल्क शामिल हैं। सामान शुल्क अलग से लग सकता है।',
     },
     showMore: { one: '{count} और फ़्लाइट दिखाएँ', other: '{count} और फ़्लाइट दिखाएँ' },
     noMatchTitle: 'आपके फ़िल्टर से कोई फ़्लाइट मेल नहीं खाती',
@@ -169,6 +163,8 @@ export const hi: Messages = {
     noReturnBody: '{date} को लौटने की कोई फ़्लाइट नहीं है। लौटने की कोई और तारीख आज़माएँ।',
     startTitle: 'कहाँ जाना है?',
     startBody: 'फ़्लाइट देखने के लिए प्रस्थान, गंतव्य और तारीखें चुनें।',
+    changeSearch: 'खोज बदलें',
+    filterSort: 'फ़िल्टर और क्रम',
   },
 
   filters: {
@@ -205,6 +201,7 @@ export const hi: Messages = {
     departAxis: 'जाना ↓',
     returnAxis: 'लौटना →',
     gridCell: '{depart} को जाना, {ret} को लौटना: {price}',
+    sameLength: 'हर किराये में यात्रा की अवधि समान रहती है।',
   },
 
   graph: {
@@ -216,10 +213,11 @@ export const hi: Messages = {
     departure: 'रवानगी',
     cheapest: 'सबसे सस्ता',
     lowestLabel: 'सबसे कम {price}',
+    miniTitle: 'प्रस्थान के अनुसार सबसे सस्ता किराया',
+    lowestOn: 'सबसे कम {price} है, प्रस्थान {date}।',
   },
 
   insights: {
-    eyebrow: 'किराए की जानकारी',
     title_low: 'अभी किराए कम हैं',
     title_typical: 'अभी किराए सामान्य हैं',
     title_high: 'अभी किराए ज़्यादा हैं',
@@ -231,6 +229,8 @@ export const hi: Messages = {
     typical: 'सामान्य',
     high: 'ज़्यादा',
     meterLabel: 'मौजूदा किराया {current}; सामान्य दायरा {low} से {high}',
+    cheaperDay: '{date} को निकलें और {price} दें। यह {amount} कम है।',
+    switchTo: '{date} चुनें',
   },
 
   booking: {
@@ -251,10 +251,10 @@ export const hi: Messages = {
     missingTitle: 'वह फ़्लाइट अब उपलब्ध नहीं है',
     missingBody: 'लिंक बनने के बाद समय-सारिणी बदल गई होगी। नई फ़्लाइट के लिए फिर से खोजें।',
     searchAgain: 'फिर से खोजें',
+    discount: 'आने-जाने की छूट',
   },
 
   explore: {
-    eyebrow: 'खोजें',
     title: '{city} से आप कहाँ जा सकते हैं?',
     subtitle: 'गाइड वाला हर गंतव्य, आपके चुने महीने के सबसे सस्ते राउंड-ट्रिप किराए के साथ।',
     controlsLabel: 'खोज विकल्प',
@@ -264,10 +264,12 @@ export const hi: Messages = {
     length_week: '1 सप्ताह',
     length_fortnight: '2 सप्ताह',
     nonstopOnly: 'केवल नॉनस्टॉप',
-    count: { one: '{count} गंतव्य।', other: '{count} गंतव्य।' },
+    count: { one: '{count} गंतव्य', other: '{count} गंतव्य' },
     priceNote: 'इकॉनमी, एक वयस्क, सबसे सस्ती तारीखें पहले।',
     emptyTitle: 'कुछ मेल नहीं खाता',
     emptyBody: 'कोई और महीना या क्षेत्र आज़माएँ, या स्टॉप वाली फ़्लाइट भी शामिल करें।',
+    colDates: 'तारीखें',
+    colFlight: 'फ़्लाइट',
   },
 
   deals: {
@@ -277,7 +279,6 @@ export const hi: Messages = {
   },
 
   tracked: {
-    eyebrow: 'किराया ट्रैकिंग',
     title: 'ट्रैक की गई फ़्लाइट',
     subtitle: 'आपकी फ़ॉलो की गई खोजें, आज के सबसे कम किराए और पिछले 30 दिनों के बदलाव के साथ।',
     now: 'अभी सबसे सस्ता',
@@ -288,8 +289,7 @@ export const hi: Messages = {
     lowest: '30 दिनों में सबसे कम',
     departed: 'यह यात्रा शुरू हो चुकी है',
     soldOut: 'कोई फ़्लाइट नहीं बची',
-    historyHint:
-      'हर दिन देखने के लिए चार्ट पर पॉइंटर ले जाएँ या फ़ोकस करें और तीर कुंजियों का उपयोग करें।',
+    historyHint: 'हर दिन देखने के लिए चार्ट पर पॉइंटर ले जाएँ या फ़ोकस करें और तीर कुंजियों का उपयोग करें।',
     historyLabel: 'पिछले 30 दिनों का सबसे कम किराया, {route}',
     today: 'आज',
     stop: 'ट्रैक करना बंद करें',
@@ -309,7 +309,6 @@ export const hi: Messages = {
   },
 
   destinations: {
-    eyebrow: 'सूची',
     title: 'गंतव्य',
     resultCount: '{total} में से {count} गंतव्य',
     sortNote: 'रोज़ाना बजट के हिसाब से, सबसे सस्ता पहले।',
@@ -385,10 +384,8 @@ export const hi: Messages = {
   },
 
   wishlist: {
-    eyebrow: 'पसंदीदा सूची',
     title: 'सहेजे गए गंतव्य',
-    subtitle:
-      'किराए और मौसम पर आमने-सामने। जब तक आप इसे यात्रा न बनाएँ, यह इसी ब्राउज़र में रहती है।',
+    subtitle: 'किराए और मौसम पर आमने-सामने। जब तक आप इसे यात्रा न बनाएँ, यह इसी ब्राउज़र में रहती है।',
     startTrip: 'यात्रा शुरू करें',
     emptyTitle: 'अभी कुछ सहेजा नहीं गया',
     emptyBody: 'सूची में {count} विचार हैं और उनमें से {inSeason} अभी मौसम में हैं।',
@@ -396,7 +393,6 @@ export const hi: Messages = {
   },
 
   trips: {
-    eyebrow: 'प्लानर',
     title: 'यात्राएँ',
     subtitle:
       'पहले तारीखें और बजट, फिर हर दिन की योजना। योजनाएँ जोड़ते ही खर्च जुड़ता जाता है; सब कुछ इसी ब्राउज़र में सहेजा जाता है।',
@@ -408,12 +404,10 @@ export const hi: Messages = {
     budget: 'बजट ({currency})',
     addTrip: 'यात्रा जोड़ें',
     yourTrips: 'आपकी यात्राएँ',
-    noTrips:
-      'अभी कोई यात्रा नहीं। ऊपर एक जोड़ें, या फ़्लाइट बुक करके उसे अपनी यात्राओं में जोड़ें।',
+    noTrips: 'अभी कोई यात्रा नहीं। नीचे एक जोड़ें, या फ़्लाइट बुक करके उसे अपनी यात्राओं में जोड़ें।',
     tripMeta: '{count} गतिविधियाँ · {budget} में से {spent}',
     removeTrip: '{name} की यात्रा मिटाएँ',
-    deleteWarning:
-      'इससे यात्रा, उसकी गतिविधियाँ और बजट हट जाएँगे। इसे पहले जैसा नहीं किया जा सकता।',
+    deleteWarning: 'इससे यात्रा, उसकी गतिविधियाँ और बजट हट जाएँगे। इसे पहले जैसा नहीं किया जा सकता।',
     nothingSelected: 'कोई यात्रा नहीं चुनी गई',
     selectPrompt: 'बाईं ओर से कोई यात्रा चुनें, या फ़्लाइट या गंतव्य गाइड से शुरू करें।',
     findDestination: 'गंतव्य खोजें',
@@ -429,8 +423,7 @@ export const hi: Messages = {
       one: '{count} यात्रा बजट से ऊपर है',
       other: '{count} यात्राएँ बजट से ऊपर हैं',
     },
-    overManyBody:
-      '{names} में गतिविधियाँ बजट से ज़्यादा महँगी हैं। कोई गतिविधि हटाएँ या बजट बढ़ाएँ।',
+    overManyBody: '{names} में गतिविधियाँ बजट से ज़्यादा महँगी हैं। कोई गतिविधि हटाएँ या बजट बढ़ाएँ।',
     openTrip: '{name} खोलें',
   },
 
@@ -452,10 +445,10 @@ export const hi: Messages = {
     empty: 'अभी कुछ तय नहीं। ऊपर पहली चीज़ जोड़ें।',
     dayLabel: 'दिन {n}',
     removeActivity: '{name} हटाएँ',
+    used: 'बजट का {percent}% तय हो चुका है।',
   },
 
   about: {
-    eyebrow: 'परिचय',
     title: 'Wanderlog के बारे में',
     lede: 'फ़्लाइट खोज और यात्रा प्लानर: अलग-अलग तारीखों के किराए की तुलना करें, अपने पसंदीदा रूट ट्रैक करें, फिर किसी फ़्लाइट को तारीखों, बजट और गाइड वाली यात्रा में बदलें।',
     whatTitle: 'यह क्या करता है',
@@ -473,11 +466,9 @@ export const hi: Messages = {
     languagesBody:
       'बारह भाषाएँ, जिनमें दाएँ से बाएँ लिखी जाने वाली अरबी और उर्दू शामिल हैं। तारीखें, समय, अवधि, संख्याएँ और बहुवचन हर भाषा के अपने नियमों से चलते हैं।',
     catalogLabel: 'गाइड',
-    catalogBody:
-      'बारह गंतव्यों की विस्तृत गाइड, क्षेत्र, माहौल और रोज़ाना बजट से फ़िल्टर करने योग्य।',
+    catalogBody: 'बारह गंतव्यों की विस्तृत गाइड, क्षेत्र, माहौल और रोज़ाना बजट से फ़िल्टर करने योग्य।',
     thisMonthLabel: 'इस महीने',
-    thisMonthBody:
-      'पहले मौसम, फिर कीमत के आधार पर चुनी गई सबसे अच्छी पसंद, तीन और विकल्पों के साथ।',
+    thisMonthBody: 'पहले मौसम, फिर कीमत के आधार पर चुनी गई सबसे अच्छी पसंद, तीन और विकल्पों के साथ।',
     shortlistLabel: 'पसंदीदा सूची',
     shortlistBody: 'सहेजे गए गंतव्य, किराए और मौसम पर आमने-सामने।',
     plannerLabel: 'प्लानर',
@@ -487,10 +478,8 @@ export const hi: Messages = {
     builtTitle: 'यह कैसे बना है',
     built1: 'script setup और टाइप किए गए props व emits के साथ Vue 3।',
     built2: 'सूची, फ़्लाइट, यात्राओं और आपकी पसंद के लिए Pinia setup stores।',
-    built3:
-      'लेज़ी-लोड रूट वाला Vue Router; फ़्लाइट खोज URL में रहती है, इसलिए उसे साझा किया जा सकता है।',
-    built4:
-      'Intl से संख्या, तारीख, अवधि और बहुवचन फ़ॉर्मैटिंग वाली एक छोटी, निर्भरता-मुक्त i18n परत।',
+    built3: 'लेज़ी-लोड रूट वाला Vue Router; फ़्लाइट खोज URL में रहती है, इसलिए उसे साझा किया जा सकता है।',
+    built4: 'Intl से संख्या, तारीख, अवधि और बहुवचन फ़ॉर्मैटिंग वाली एक छोटी, निर्भरता-मुक्त i18n परत।',
     built5: 'ACME डिज़ाइन सिस्टम के टोकन और कंपोनेंट क्लास।',
     built6: 'पिकर, फ़िल्टर और तारीख टूल के लिए नेटिव popover और dialog।',
     dataTitle: 'आपका डेटा',

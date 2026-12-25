@@ -17,7 +17,9 @@ const { t } = useI18n()
       <nav class="links" :aria-label="t('footer.label')">
         <RouterLink to="/wishlist">
           {{ t('nav.wishlist') }}
-          <span v-if="destinations.wishlist.length" class="num">({{ destinations.wishlist.length }})</span>
+          <span v-if="destinations.wishlist.length" class="num"
+            >({{ destinations.wishlist.length }})</span
+          >
         </RouterLink>
         <RouterLink to="/about">{{ t('nav.about') }}</RouterLink>
       </nav>
@@ -27,37 +29,34 @@ const { t } = useI18n()
 
 <style scoped>
 .site-footer {
-  border-top: var(--mod-stroke-rule) solid var(--mod-ink);
-  background: var(--mod-paper);
-  padding: var(--mod-space-4) var(--mod-space-5) var(--mod-space-6);
+  border-block-start: 1px solid var(--acme-color-border);
 }
 
 .inner {
-  width: 100%;
-  max-width: calc(var(--mod-grid-max) - 2 * var(--mod-space-5));
-  margin: 0 auto;
   display: flex;
-  justify-content: space-between;
-  gap: var(--mod-space-3);
   flex-wrap: wrap;
-  font-size: var(--mod-size-small);
-  color: var(--mod-ink-2);
+  justify-content: space-between;
+  gap: var(--acme-space-4);
+  width: 100%;
+  max-width: calc(1200px + 2 * var(--acme-gutter));
+  margin: 0 auto;
+  padding: var(--acme-space-6) var(--acme-gutter);
+  font-size: var(--acme-text-sm);
+  color: var(--acme-color-text-muted);
 }
 
 .inner p {
   margin: 0;
 }
 
-.inner p + p {
-  margin-top: var(--mod-space-1);
-}
-
 .links {
   display: flex;
-  gap: var(--mod-space-3);
+  gap: var(--acme-space-5);
 }
 
-.links a {
-  font-weight: 600;
+@media (pointer: coarse) {
+  .links a {
+    padding-block: calc((var(--acme-hit-min) - 1lh) / 2);
+  }
 }
 </style>

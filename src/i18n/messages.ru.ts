@@ -24,13 +24,13 @@ export const ru: Messages = {
     language: 'Язык',
     currency: 'Валюта',
     rateNote: 'Пересчитано из USD по фиксированным справочным курсам.',
+    label: 'Язык и валюта',
   },
 
   common: {
     aDay: ' в день',
     dayCount: 'Дней: {count}',
     best: 'Лучшее',
-    now: 'сейчас',
     inSeasonNow: 'Сейчас сезон',
     reset: 'Сбросить всё',
     remove: 'Убрать',
@@ -38,7 +38,6 @@ export const ru: Messages = {
     actions: 'Действия',
     close: 'Закрыть',
     cancel: 'Отмена',
-    range: '{from} → {to}',
   },
 
   media: {
@@ -46,7 +45,6 @@ export const ru: Messages = {
   },
 
   home: {
-    eyebrow: 'Авиабилеты',
     title: 'Найдите свой рейс',
     lede: 'Сравнивайте цены на разные даты, узнайте, выгодна ли сегодняшняя цена, и следите за направлением, пока оно не подешевеет.',
     dealsTitle: 'Дешёвые рейсы из города {city}',
@@ -136,7 +134,6 @@ export const ru: Messages = {
     emissionsTypical: 'Обычные выбросы',
     rowLabel:
       '{airline}. Вылет из {from} в {departs}, прилёт в {to} в {arrives}. {duration}, {stops}. {price}, {note}.',
-    travelTime: 'В пути: {duration}',
     layover: 'Пересадка {duration} · {city} ({code})',
     overnight: 'С ночёвкой',
     legroom: 'Расстояние между креслами {inches} дюйма',
@@ -146,7 +143,6 @@ export const ru: Messages = {
     select: 'Выбрать рейс',
     trackPrices: 'Отслеживать цены',
     trackingOn: 'Вы отслеживаете этот поиск.',
-    trackingOff: 'Следите, как меняется самая низкая цена.',
     seeTracked: 'Отслеживаемые рейсы',
     stepsLabel: 'Этапы бронирования',
     stepDepart: 'Рейс туда',
@@ -198,6 +194,8 @@ export const ru: Messages = {
     noReturnBody: 'Обратных рейсов на {date} нет. Выберите другую дату возвращения.',
     startTitle: 'Куда летим?',
     startBody: 'Выберите пункт вылета, назначение и даты, чтобы увидеть рейсы.',
+    changeSearch: 'Изменить поиск',
+    filterSort: 'Фильтры и сортировка',
   },
 
   filters: {
@@ -239,6 +237,7 @@ export const ru: Messages = {
     departAxis: 'Туда ↓',
     returnAxis: 'Обратно →',
     gridCell: 'Туда {depart}, обратно {ret}: {price}',
+    sameLength: 'Все цены указаны для той же длительности поездки.',
   },
 
   graph: {
@@ -250,10 +249,11 @@ export const ru: Messages = {
     departure: 'Вылет',
     cheapest: 'Самая низкая',
     lowestLabel: 'Минимум {price}',
+    miniTitle: 'Минимальная цена по дате вылета',
+    lowestOn: 'Самая низкая — {price}, вылет {date}.',
   },
 
   insights: {
-    eyebrow: 'Анализ цен',
     title_low: 'Сейчас цены низкие',
     title_typical: 'Сейчас цены обычные',
     title_high: 'Сейчас цены высокие',
@@ -265,6 +265,8 @@ export const ru: Messages = {
     typical: 'Обычные',
     high: 'Высокие',
     meterLabel: 'Текущая цена {current}; обычный диапазон от {low} до {high}',
+    cheaperDay: 'Вылет {date} обойдётся в {price}. Это на {amount} меньше.',
+    switchTo: 'Выбрать {date}',
   },
 
   booking: {
@@ -302,10 +304,10 @@ export const ru: Messages = {
     missingBody:
       'Возможно, расписание изменилось с момента создания ссылки. Выполните поиск ещё раз, чтобы увидеть актуальные рейсы.',
     searchAgain: 'Искать снова',
+    discount: 'Скидка за билет туда и обратно',
   },
 
   explore: {
-    eyebrow: 'Обзор',
     title: 'Куда можно полететь из города {city}?',
     subtitle:
       'Все направления с путеводителем — с самой дешёвой ценой туда и обратно в выбранном месяце.',
@@ -317,14 +319,16 @@ export const ru: Messages = {
     length_fortnight: '2 недели',
     nonstopOnly: 'Только без пересадок',
     count: {
-      one: '{count} направление.',
-      few: '{count} направления.',
-      many: '{count} направлений.',
-      other: '{count} направления.',
+      one: '{count} направление',
+      few: '{count} направления',
+      many: '{count} направлений',
+      other: '{count} направления',
     },
     priceNote: 'Эконом, один взрослый, сначала самые дешёвые даты.',
     emptyTitle: 'Ничего не найдено',
     emptyBody: 'Попробуйте другой месяц или регион либо разрешите рейсы с пересадками.',
+    colDates: 'Даты',
+    colFlight: 'Рейс',
   },
 
   deals: {
@@ -334,7 +338,6 @@ export const ru: Messages = {
   },
 
   tracked: {
-    eyebrow: 'Отслеживание цен',
     title: 'Отслеживаемые рейсы',
     subtitle:
       'Поиски, за которыми вы следите: самая низкая цена сегодня и её изменение за последние 30 дней.',
@@ -367,7 +370,6 @@ export const ru: Messages = {
   },
 
   destinations: {
-    eyebrow: 'Каталог',
     title: 'Направления',
     resultCount: '{count} из {total} направлений',
     sortNote: 'По дневному бюджету, сначала самые дешёвые.',
@@ -443,7 +445,6 @@ export const ru: Messages = {
   },
 
   wishlist: {
-    eyebrow: 'Избранное',
     title: 'Сохранённые направления',
     subtitle:
       'Рядом друг с другом — по цене и сезону. Хранятся в этом браузере, пока вы не превратите одно в поездку.',
@@ -454,7 +455,6 @@ export const ru: Messages = {
   },
 
   trips: {
-    eyebrow: 'Планировщик',
     title: 'Поездки',
     subtitle:
       'Сначала даты и бюджет, потом дни. Расходы суммируются по мере добавления планов; всё хранится в этом браузере.',
@@ -466,7 +466,7 @@ export const ru: Messages = {
     budget: 'Бюджет ({currency})',
     addTrip: 'Добавить поездку',
     yourTrips: 'Ваши поездки',
-    noTrips: 'Поездок пока нет. Добавьте её выше или забронируйте рейс и добавьте его в поездки.',
+    noTrips: 'Поездок пока нет. Добавьте её ниже или забронируйте рейс и добавьте его в поездки.',
     tripMeta: 'Занятий: {count} · {spent} из {budget}',
     removeTrip: 'Удалить поездку: {name}',
     deleteWarning: 'Поездка, её занятия и бюджет будут удалены. Это действие нельзя отменить.',
@@ -509,10 +509,10 @@ export const ru: Messages = {
     empty: 'Пока ничего не запланировано. Добавьте первое занятие выше.',
     dayLabel: 'День {n}',
     removeActivity: 'Убрать: {name}',
+    used: 'Запланировано {percent}% бюджета.',
   },
 
   about: {
-    eyebrow: 'О сервисе',
     title: 'О Wanderlog',
     lede: 'Поиск авиабилетов и планировщик путешествий: сравнивайте цены на разные даты, следите за нужными направлениями и превращайте рейс в поездку с датами, бюджетом и путеводителем.',
     whatTitle: 'Что он умеет',

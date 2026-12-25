@@ -19,13 +19,13 @@ export const es: Messages = {
     language: 'Idioma',
     currency: 'Moneda',
     rateNote: 'Convertido desde USD con tipos de referencia fijos.',
+    label: 'Idioma y moneda',
   },
 
   common: {
     aDay: ' al día',
     dayCount: '{count} días',
     best: 'Mejor',
-    now: 'ahora',
     inSeasonNow: 'En temporada ahora',
     reset: 'Borrar todo',
     remove: 'Quitar',
@@ -33,7 +33,6 @@ export const es: Messages = {
     actions: 'Acciones',
     close: 'Cerrar',
     cancel: 'Cancelar',
-    range: '{from} → {to}',
   },
 
   media: {
@@ -41,7 +40,6 @@ export const es: Messages = {
   },
 
   home: {
-    eyebrow: 'Vuelos',
     title: 'Encuentra tu vuelo',
     lede: 'Compara tarifas entre fechas, comprueba si el precio de hoy es bueno y sigue una ruta hasta que baje.',
     dealsTitle: 'Vuelos baratos desde {city}',
@@ -127,7 +125,6 @@ export const es: Messages = {
     emissionsTypical: 'Emisiones habituales',
     rowLabel:
       '{airline}. Sale de {from} a las {departs} y llega a {to} a las {arrives}. {duration}, {stops}. {price} {note}.',
-    travelTime: 'Duración: {duration}',
     layover: 'Escala de {duration} · {city} ({code})',
     overnight: 'Nocturna',
     legroom: 'Espacio para las piernas: {inches} in',
@@ -137,7 +134,6 @@ export const es: Messages = {
     select: 'Elegir vuelo',
     trackPrices: 'Seguir precios',
     trackingOn: 'Estás siguiendo esta búsqueda.',
-    trackingOff: 'Mira cómo cambia la tarifa más barata.',
     seeTracked: 'Ver vuelos seguidos',
     stepsLabel: 'Pasos de la reserva',
     stepDepart: 'Vuelo de ida',
@@ -181,6 +177,8 @@ export const es: Messages = {
     noReturnBody: 'No hay vuelos de regreso el {date}. Prueba otra fecha de vuelta.',
     startTitle: '¿Adónde?',
     startBody: 'Elige origen, destino y fechas para ver vuelos.',
+    changeSearch: 'Cambiar búsqueda',
+    filterSort: 'Filtrar y ordenar',
   },
 
   filters: {
@@ -220,6 +218,7 @@ export const es: Messages = {
     departAxis: 'Ida ↓',
     returnAxis: 'Vuelta →',
     gridCell: 'Ida {depart}, vuelta {ret}: {price}',
+    sameLength: 'Cada precio mantiene la misma duración del viaje.',
   },
 
   graph: {
@@ -231,10 +230,11 @@ export const es: Messages = {
     departure: 'Salida',
     cheapest: 'Más barato',
     lowestLabel: 'Mínimo {price}',
+    miniTitle: 'Tarifa más barata por fecha de salida',
+    lowestOn: 'La más baja es {price}, con salida el {date}.',
   },
 
   insights: {
-    eyebrow: 'Análisis de precios',
     title_low: 'Los precios están bajos ahora',
     title_typical: 'Los precios están en su nivel habitual',
     title_high: 'Los precios están altos ahora',
@@ -246,6 +246,8 @@ export const es: Messages = {
     typical: 'Habitual',
     high: 'Alto',
     meterLabel: 'Precio actual {current}; rango habitual de {low} a {high}',
+    cheaperDay: 'Sal el {date} y paga {price}. Son {amount} menos.',
+    switchTo: 'Cambiar al {date}',
   },
 
   booking: {
@@ -277,10 +279,10 @@ export const es: Messages = {
     missingBody:
       'Puede que el horario haya cambiado desde que se creó el enlace. Busca de nuevo para ver los vuelos actuales.',
     searchAgain: 'Buscar de nuevo',
+    discount: 'Descuento por ida y vuelta',
   },
 
   explore: {
-    eyebrow: 'Explorar',
     title: '¿Adónde puedes ir desde {city}?',
     subtitle:
       'Cada destino con guía, con el precio del ida y vuelta más barato en el mes que elijas.',
@@ -292,12 +294,14 @@ export const es: Messages = {
     length_fortnight: '2 semanas',
     nonstopOnly: 'Solo directos',
     count: {
-      one: '{count} destino.',
-      other: '{count} destinos.',
+      one: '{count} destino',
+      other: '{count} destinos',
     },
     priceNote: 'Turista, un adulto, fechas más baratas primero.',
     emptyTitle: 'Nada coincide',
     emptyBody: 'Prueba otro mes u otra región, o permite vuelos con escalas.',
+    colDates: 'Fechas',
+    colFlight: 'Vuelo',
   },
 
   deals: {
@@ -307,7 +311,6 @@ export const es: Messages = {
   },
 
   tracked: {
-    eyebrow: 'Seguimiento de precios',
     title: 'Vuelos seguidos',
     subtitle:
       'Las búsquedas que sigues, con la tarifa más barata de hoy y cómo ha cambiado en los últimos 30 días.',
@@ -339,7 +342,6 @@ export const es: Messages = {
   },
 
   destinations: {
-    eyebrow: 'Catálogo',
     title: 'Destinos',
     resultCount: '{count} de {total} destinos',
     sortNote: 'Ordenados por presupuesto diario, del más barato al más caro.',
@@ -415,7 +417,6 @@ export const es: Messages = {
   },
 
   wishlist: {
-    eyebrow: 'Preselección',
     title: 'Destinos guardados',
     subtitle:
       'Lado a lado, por precio y temporada. Se quedan en este navegador hasta que conviertas uno en viaje.',
@@ -426,7 +427,6 @@ export const es: Messages = {
   },
 
   trips: {
-    eyebrow: 'Planificador',
     title: 'Viajes',
     subtitle:
       'Fechas, un presupuesto y luego los días. Los costes se suman según añades planes; todo se guarda en este navegador.',
@@ -438,7 +438,7 @@ export const es: Messages = {
     budget: 'Presupuesto ({currency})',
     addTrip: 'Añadir viaje',
     yourTrips: 'Tus viajes',
-    noTrips: 'Aún no hay viajes. Añade uno arriba, o reserva un vuelo y añádelo a tus viajes.',
+    noTrips: 'Aún no hay viajes. Añade uno abajo, o reserva un vuelo y añádelo a tus viajes.',
     tripMeta: '{count} actividades · {spent} de {budget}',
     removeTrip: 'Eliminar el viaje a {name}',
     deleteWarning:
@@ -483,10 +483,10 @@ export const es: Messages = {
     empty: 'Aún no hay nada planificado. Añade lo primero aquí arriba.',
     dayLabel: 'Día {n}',
     removeActivity: 'Quitar {name}',
+    used: 'El {percent} % del presupuesto está planificado.',
   },
 
   about: {
-    eyebrow: 'Acerca de',
     title: 'Acerca de Wanderlog',
     lede: 'Un buscador de vuelos y planificador de viajes: compara tarifas entre fechas, sigue las rutas que te interesan y convierte un vuelo en un viaje con fechas, presupuesto y una guía.',
     whatTitle: 'Qué hace',

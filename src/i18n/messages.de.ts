@@ -19,13 +19,13 @@ export const de: Messages = {
     language: 'Sprache',
     currency: 'Währung',
     rateNote: 'Aus USD zu festen Referenzkursen umgerechnet.',
+    label: 'Sprache und Währung',
   },
 
   common: {
     aDay: ' pro Tag',
     dayCount: '{count} Tage',
     best: 'Am besten',
-    now: 'jetzt',
     inSeasonNow: 'Gerade Saison',
     reset: 'Alles löschen',
     remove: 'Entfernen',
@@ -33,7 +33,6 @@ export const de: Messages = {
     actions: 'Aktionen',
     close: 'Schließen',
     cancel: 'Abbrechen',
-    range: '{from} → {to}',
   },
 
   media: {
@@ -41,7 +40,6 @@ export const de: Messages = {
   },
 
   home: {
-    eyebrow: 'Flüge',
     title: 'Finde deinen Flug',
     lede: 'Vergleiche Preise über mehrere Tage, sieh, ob der heutige Preis gut ist, und beobachte eine Strecke, bis sie günstiger wird.',
     dealsTitle: 'Günstige Flüge ab {city}',
@@ -127,7 +125,6 @@ export const de: Messages = {
     emissionsTypical: 'Übliche Emissionen',
     rowLabel:
       '{airline}. Ab {from} um {departs}, an {to} um {arrives}. {duration}, {stops}. {price} {note}.',
-    travelTime: 'Reisezeit: {duration}',
     layover: '{duration} Aufenthalt · {city} ({code})',
     overnight: 'Über Nacht',
     legroom: 'Beinfreiheit {inches} Zoll',
@@ -137,7 +134,6 @@ export const de: Messages = {
     select: 'Flug auswählen',
     trackPrices: 'Preise beobachten',
     trackingOn: 'Du beobachtest diese Suche.',
-    trackingOff: 'Sieh, wie sich der günstigste Preis entwickelt.',
     seeTracked: 'Beobachtete Flüge ansehen',
     stepsLabel: 'Buchungsschritte',
     stepDepart: 'Hinflug',
@@ -181,6 +177,8 @@ export const de: Messages = {
     noReturnBody: 'Am {date} gibt es keinen Rückflug. Probiere ein anderes Rückflugdatum.',
     startTitle: 'Wohin?',
     startBody: 'Wähle Abflugort, Ziel und Reisedaten, um Flüge zu sehen.',
+    changeSearch: 'Suche ändern',
+    filterSort: 'Filtern und sortieren',
   },
 
   filters: {
@@ -221,6 +219,7 @@ export const de: Messages = {
     departAxis: 'Hinflug ↓',
     returnAxis: 'Rückflug →',
     gridCell: 'Hinflug {depart}, Rückflug {ret}: {price}',
+    sameLength: 'Jeder Preis gilt für dieselbe Reisedauer.',
   },
 
   graph: {
@@ -232,10 +231,11 @@ export const de: Messages = {
     departure: 'Abflug',
     cheapest: 'Günstigster',
     lowestLabel: 'Tiefstwert {price}',
+    miniTitle: 'Günstigster Preis nach Abflugtag',
+    lowestOn: 'Am günstigsten: {price}, Abflug {date}.',
   },
 
   insights: {
-    eyebrow: 'Preis-Einblicke',
     title_low: 'Die Preise sind gerade niedrig',
     title_typical: 'Die Preise sind gerade üblich',
     title_high: 'Die Preise sind gerade hoch',
@@ -247,6 +247,8 @@ export const de: Messages = {
     typical: 'Üblich',
     high: 'Hoch',
     meterLabel: 'Aktueller Preis {current}; üblicher Bereich {low} bis {high}',
+    cheaperDay: 'Abflug {date} für {price}. Das sind {amount} weniger.',
+    switchTo: 'Zu {date} wechseln',
   },
 
   booking: {
@@ -278,10 +280,10 @@ export const de: Messages = {
     missingBody:
       'Der Flugplan hat sich seit dem Erstellen des Links vielleicht geändert. Suche erneut nach aktuellen Flügen.',
     searchAgain: 'Erneut suchen',
+    discount: 'Rabatt für Hin- und Rückflug',
   },
 
   explore: {
-    eyebrow: 'Entdecken',
     title: 'Wohin geht es ab {city}?',
     subtitle:
       'Jedes Reiseziel mit Reiseführer, mit dem günstigsten Hin- und Rückflug im gewählten Monat.',
@@ -293,13 +295,15 @@ export const de: Messages = {
     length_fortnight: '2 Wochen',
     nonstopOnly: 'Nur Nonstop',
     count: {
-      one: '{count} Reiseziel.',
-      other: '{count} Reiseziele.',
+      one: '{count} Reiseziel',
+      other: '{count} Reiseziele',
     },
     priceNote: 'Economy, ein Erwachsener, günstigste Daten zuerst.',
     emptyTitle: 'Nichts gefunden',
     emptyBody:
       'Probiere einen anderen Monat oder eine andere Region oder erlaube Flüge mit Stopps.',
+    colDates: 'Daten',
+    colFlight: 'Flug',
   },
 
   deals: {
@@ -309,7 +313,6 @@ export const de: Messages = {
   },
 
   tracked: {
-    eyebrow: 'Preisbeobachtung',
     title: 'Beobachtete Flüge',
     subtitle:
       'Suchen, denen du folgst, mit dem heutigen günstigsten Preis und seiner Entwicklung in den letzten 30 Tagen.',
@@ -343,7 +346,6 @@ export const de: Messages = {
   },
 
   destinations: {
-    eyebrow: 'Katalog',
     title: 'Reiseziele',
     resultCount: '{count} von {total} Reisezielen',
     sortNote: 'Nach Tagesbudget sortiert, günstigste zuerst.',
@@ -419,7 +421,6 @@ export const de: Messages = {
   },
 
   wishlist: {
-    eyebrow: 'Merkliste',
     title: 'Gemerkte Reiseziele',
     subtitle:
       'Nebeneinander, nach Preis und Saison. Bleiben in diesem Browser, bis du eine Reise daraus machst.',
@@ -430,7 +431,6 @@ export const de: Messages = {
   },
 
   trips: {
-    eyebrow: 'Planer',
     title: 'Reisen',
     subtitle:
       'Termine, ein Budget, dann die Tage. Die Kosten summieren sich mit jedem Plan; alles wird in diesem Browser gespeichert.',
@@ -443,7 +443,7 @@ export const de: Messages = {
     addTrip: 'Reise hinzufügen',
     yourTrips: 'Deine Reisen',
     noTrips:
-      'Noch keine Reisen. Lege oben eine an oder buche einen Flug und füge ihn deinen Reisen hinzu.',
+      'Noch keine Reisen. Lege unten eine an oder buche einen Flug und füge ihn deinen Reisen hinzu.',
     tripMeta: '{count} Aktivitäten · {spent} von {budget}',
     removeTrip: 'Reise nach {name} löschen',
     deleteWarning:
@@ -488,10 +488,10 @@ export const de: Messages = {
     empty: 'Noch nichts geplant. Trag oben das Erste ein.',
     dayLabel: 'Tag {n}',
     removeActivity: '{name} entfernen',
+    used: '{percent} % des Budgets sind verplant.',
   },
 
   about: {
-    eyebrow: 'Über',
     title: 'Über Wanderlog',
     lede: 'Flugsuche und Reiseplaner in einem: Vergleiche Preise über mehrere Tage, beobachte die Strecken, die dich interessieren, und mach aus einem Flug eine datierte Reise mit Budget und passendem Reiseführer.',
     whatTitle: 'Was die App kann',

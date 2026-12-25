@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, reactive, ref, useId, watch } from 'vue'
 import AirportInput from './AirportInput.vue'
+import AppIcon from '@/components/common/AppIcon.vue'
 import PassengerPicker from './PassengerPicker.vue'
 import StatusIcon from '@/components/common/StatusIcon.vue'
 import { useFlightsStore } from '@/stores/flights'
@@ -11,6 +12,7 @@ import {
   cabins,
   defaultSearch,
   searchProblems,
+  tripTypes,
   type SearchProblem,
 } from '@/lib/flightSearch'
 import type { Cabin, FlightSearch, Passengers, TripType } from '@/types/flights'
@@ -18,8 +20,6 @@ import type { Cabin, FlightSearch, Passengers, TripType } from '@/types/flights'
 const props = defineProps<{
   /** Fills the form; missing fields fall back to sensible defaults. */
   initial?: Partial<FlightSearch> | null
-  /** The slimmer bar that sits above results. */
-  compact?: boolean
   /** Problems found before the form was shown, e.g. in a shared link. */
   problems?: SearchProblem[]
 }>()
@@ -140,76 +140,70 @@ async function submit() {
 
 <template>
   <form
-    class="mod-card search-form"
-    :class="{ compact }"
+    class="acme-card search-form"
     role="search"
     :aria-label="t('search.label')"
     novalidate
     @submit.prevent="submit"
   >
     <div class="options">
-      <fieldset class="segmented">
-        <legend class="mod-visually-hidden">{{ t('search.tripType') }}</legend>
-        <label v-for="type in ['round', 'oneway'] as const" :key="type">
-          <input v-model="form.trip" class="mod-visually-hidden" type="radio" :name="ids.trip" :value="type" />
-          <span>{{ t(`search.trip_${type}`) }}</span>
+      <fieldset class="trip-type">
+        <legend class="acme-visually-hidden">{{ t('search.tripType') }}</legend>
+        <label v-for="type in tripTypes" :key="type" class="acme-choice">
+          <input v-model="form.trip" type="radio" :name="ids.trip" :value="type" />
+          {{ t(`search.trip_${type}`) }}
         </label>
       </fieldset>
 
-      <PassengerPicker v-model="passengers" @update:model-value="clear('passengers')" />
+      <div class="party">
+        <PassengerPicker v-model="passengers" @update:model-value="clear('passengers')" />
 
-      <label class="mod-visually-hidden" :for="ids.cabin">{{ t('search.cabin') }}</label>
-      <select :id="ids.cabin" v-model="form.cabin" class="mod-input cabin" name="cabin">
-        <option v-for="cabin in cabins" :key="cabin" :value="cabin">
-          {{ t(`search.cabin_${cabin}`) }}
-        </option>
-      </select>
+        <label class="acme-visually-hidden" :for="ids.cabin">{{ t('search.cabin') }}</label>
+        <select :id="ids.cabin" v-model="form.cabin" class="acme-input cabin" name="cabin">
+          <option v-for="cabin in cabins" :key="cabin" :value="cabin">
+            {{ t(`search.cabin_${cabin}`) }}
+          </option>
+        </select>
+      </div>
     </div>
 
     <div class="fields">
-      <div class="route">
-        <AirportInput
-          :id="ids.from"
-          v-model="form.from"
-          name="from"
-          :label="t('search.from')"
-          :placeholder="t('search.fromPlaceholder')"
-          :invalid="has('from')"
-          @update:model-value="clear('from')"
-        />
-        <button
-          class="mod-btn mod-btn--secondary swap"
-          type="button"
-          :aria-label="t('search.swap')"
-          @click="swap"
-        >
-          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
-            <path
-              d="M2 5h11M10 2l3 3-3 3M14 11H3M6 8l-3 3 3 3"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.5"
-            />
-          </svg>
-        </button>
-        <AirportInput
-          :id="ids.to"
-          v-model="form.to"
-          name="to"
-          :label="t('search.to')"
-          :placeholder="t('search.toPlaceholder')"
-          :invalid="has('to') || has('same')"
-          @update:model-value="clear('to'), clear('same')"
-        />
-      </div>
+      <AirportInput
+        :id="ids.from"
+        v-model="form.from"
+        class="from"
+        name="from"
+        :label="t('search.from')"
+        :placeholder="t('search.fromPlaceholder')"
+        :invalid="has('from')"
+        @update:model-value="clear('from')"
+      />
+      <button
+        class="acme-btn acme-btn--secondary acme-btn--icon swap"
+        type="button"
+        :aria-label="t('search.swap')"
+        @click="swap"
+      >
+        <AppIcon name="swap" :size="16" />
+      </button>
+      <AirportInput
+        :id="ids.to"
+        v-model="form.to"
+        class="to"
+        name="to"
+        :label="t('search.to')"
+        :placeholder="t('search.toPlaceholder')"
+        :invalid="has('to') || has('same')"
+        @update:model-value="(clear('to'), clear('same'))"
+      />
 
-      <div class="dates">
-        <div class="mod-field">
-          <label class="mod-label" :for="ids.depart">{{ t('search.depart') }}</label>
+      <div class="dates" :class="{ single: form.trip === 'oneway' }">
+        <div class="acme-field">
+          <label class="acme-label" :for="ids.depart">{{ t('search.depart') }}</label>
           <input
             :id="ids.depart"
             v-model="form.depart"
-            class="mod-input"
+            class="acme-input"
             type="date"
             name="depart"
             :min="flights.today"
@@ -219,12 +213,12 @@ async function submit() {
             @change="onDepartChange"
           />
         </div>
-        <div v-if="form.trip === 'round'" class="mod-field">
-          <label class="mod-label" :for="ids.return">{{ t('search.return') }}</label>
+        <div v-if="form.trip === 'round'" class="acme-field">
+          <label class="acme-label" :for="ids.return">{{ t('search.return') }}</label>
           <input
             :id="ids.return"
             v-model="form.return"
-            class="mod-input"
+            class="acme-input"
             type="date"
             name="return"
             :min="form.depart || flights.today"
@@ -236,13 +230,13 @@ async function submit() {
         </div>
       </div>
 
-      <button class="mod-btn mod-btn--primary submit" :class="{ 'mod-btn--lg': !compact }" type="submit">
+      <button class="acme-btn acme-btn--primary submit" type="submit">
         {{ t('search.submit') }}
       </button>
     </div>
 
-    <div v-if="problems.length" class="mod-alert mod-alert--danger problems" role="alert">
-      <span class="mod-alert__icon"><StatusIcon variant="danger" /></span>
+    <div v-if="problems.length" class="acme-alert acme-alert--danger problems" role="alert">
+      <span class="acme-alert__icon"><StatusIcon variant="danger" /></span>
       <ul>
         <li v-for="problem in problems" :key="problem">{{ t(`search.error_${problem}`) }}</li>
       </ul>
@@ -251,98 +245,99 @@ async function submit() {
 </template>
 
 <style scoped>
-/* Opened by the 2px ink rule; no box around it. */
 .search-form {
-  padding: var(--mod-space-4) 0 0;
-  gap: var(--mod-space-4);
+  gap: var(--acme-space-4);
+  padding: var(--acme-space-5);
   overflow: visible;
 }
 
-.search-form.compact {
-  padding: var(--mod-space-3) 0 0;
-  gap: var(--mod-space-3);
-}
-
-.options {
+.options,
+.trip-type,
+.party {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--mod-space-2);
+  gap: var(--acme-space-3) var(--acme-space-5);
 }
 
-.cabin {
-  width: auto;
-  font-size: var(--mod-size-small);
-  font-weight: 600;
+.trip-type {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.party {
+  gap: var(--acme-space-3);
 }
 
 .fields {
   display: grid;
-  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto;
-  gap: var(--mod-space-3);
-  align-items: end;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--acme-space-3);
 }
 
-.route {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  gap: var(--mod-space-2);
-  align-items: end;
-}
-
-/* Error text under one airport field must not push the swap button out of line. */
-.route > :deep(.airport-field) {
-  align-self: start;
-}
-
-.swap {
-  align-self: start;
-  /* Clears the 12px label and its 8px gap, so it lines up with the inputs. */
-  margin-top: calc(var(--mod-size-label) * 1.2 + var(--mod-space-2));
-  inline-size: var(--mod-control-height);
-  padding: 0;
+/* Error text under a field must not push its neighbours out of line, so every
+   field hangs from the top and the unlabelled buttons skip the label's height. */
+.fields > :is(.swap, .submit) {
+  margin-block-start: calc(var(--acme-text-sm) * var(--acme-leading-normal) + var(--acme-space-2));
 }
 
 .dates {
   display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
-  gap: var(--mod-space-2);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--acme-space-3);
 }
 
-.dates .mod-input {
-  width: 100%;
-  min-width: 0;
-}
-
-.submit {
-  white-space: nowrap;
+.dates.single {
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .problems ul {
   margin: 0;
-  padding-inline-start: var(--mod-space-4);
+  padding-inline-start: var(--acme-space-5);
 }
 
-@media (max-width: 860px) {
+@media (min-width: 640px) {
   .fields {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   }
 
   .dates {
-    grid-auto-flow: row;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-column: 1 / 3;
   }
 }
 
-@media (max-width: 480px) {
-  .route {
-    grid-template-columns: minmax(0, 1fr);
+@media (min-width: 1024px) {
+  .fields {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) minmax(0, 1.3fr) auto;
+  }
+
+  .dates {
+    grid-column: auto;
+  }
+}
+
+@media (max-width: 639.98px) {
+  .search-form {
+    padding: var(--acme-space-4);
+  }
+
+  .fields > :is(.swap, .submit) {
+    margin-block-start: 0;
   }
 
   .swap {
     justify-self: end;
-    margin-top: 0;
+  }
+
+  .submit {
+    min-height: var(--acme-control-lg);
+    margin-block-start: var(--acme-space-1);
+    font-size: var(--acme-text-md);
+  }
+
+  .dates .acme-input {
+    padding-inline: var(--acme-space-2);
   }
 }
 </style>

@@ -27,7 +27,9 @@ function pick(from: string, to: string, day: string | undefined, id: unknown): F
 }
 
 const outbound = computed(() =>
-  search.value ? pick(search.value.from, search.value.to, search.value.depart, route.query.out) : null,
+  search.value
+    ? pick(search.value.from, search.value.to, search.value.depart, route.query.out)
+    : null,
 )
 const inbound = computed(() =>
   search.value?.trip === 'round'
@@ -36,8 +38,8 @@ const inbound = computed(() =>
 )
 
 /** Everything the link promised could be found again. */
-const ready = computed(
-  () => Boolean(search.value && outbound.value && (search.value.trip === 'oneway' || inbound.value)),
+const ready = computed(() =>
+  Boolean(search.value && outbound.value && (search.value.trip === 'oneway' || inbound.value)),
 )
 
 const fares = computed(() =>
@@ -48,10 +50,36 @@ const breakdown = computed(() => fareBreakdown(fares.value, search.value!))
 const origin = computed(() => findAirport(search.value!.from)!)
 const destinationAirport = computed(() => findAirport(search.value!.to)!)
 const guide = computed(() =>
-  destinationAirport.value.destination ? findDestination(destinationAirport.value.destination) : undefined,
+  destinationAirport.value.destination
+    ? findDestination(destinationAirport.value.destination)
+    : undefined,
 )
 
+/**
+ * Each flight at its own price, then what booking both together takes off, so
+ * the receipt adds up to the total.
+ */
 const lines = computed(() => {
+  const current = search.value!
+  const rows = [{ key: 'out', label: t('flights.stepDepart'), amount: legTotal(outbound.value!) }]
+  if (inbound.value) {
+    rows.push({ key: 'ret', label: t('flights.stepReturn'), amount: legTotal(inbound.value) })
+    const apart = rows.reduce((sum, row) => sum + row.amount, 0)
+    const saving = apart - breakdown.value.total
+    if (current.trip === 'round' && saving !== 0) {
+      rows.push({ key: 'discount', label: t('booking.discount'), amount: -saving })
+    }
+  }
+  return rows
+})
+
+/** What one flight costs the whole party, booked on its own. */
+function legTotal(option: FlightOption) {
+  return fareBreakdown([option.fare], search.value!).total
+}
+
+/** Who the total covers, and what each kind of traveller pays towards it. */
+const party = computed(() => {
   const { adults, children, infants } = search.value!
   return [
     { key: 'adults', count: adults, amount: breakdown.value.adults },
@@ -62,8 +90,14 @@ const lines = computed(() => {
 
 const backToResults = computed(() => ({
   path: '/flights',
-  query: search.value?.trip === 'round' ? { ...toQuery(search.value), out: String(route.query.out) } : toQuery(search.value!),
+  query:
+    search.value?.trip === 'round'
+      ? { ...toQuery(search.value), out: String(route.query.out) }
+      : toQuery(search.value!),
 }))
+
+/** Changing the departing flight starts the choice over, on the same search. */
+const changeOutbound = computed(() => ({ path: '/flights', query: toQuery(search.value!) }))
 
 const tracked = computed(() => (search.value ? flights.isTracked(search.value) : false))
 
@@ -120,44 +154,60 @@ function addToTrips() {
 <template>
   <main class="page booking">
     <template v-if="ready && search">
-      <nav class="mod-breadcrumbs" :aria-label="t('detail.breadcrumbs')">
-        <RouterLink to="/">{{ t('nav.flights') }}</RouterLink>
-        <span aria-hidden="true">/</span>
-        <RouterLink :to="backToResults">{{ t('booking.results') }}</RouterLink>
-        <span aria-hidden="true">/</span>
-        <span aria-current="page">{{ t('booking.title') }}</span>
-      </nav>
-
-      <header class="head">
-        <p class="kicker">{{ t('booking.title') }}</p>
-        <h1>{{ t('flights.title', { from: origin.city, to: destinationAirport.city }) }}</h1>
-        <p class="sub">
-          {{ plural('search.travellers', travellerCount(search)) }} ·
-          {{ t(`search.cabin_${search.cabin}`) }} ·
-          {{ t(search.trip === 'round' ? 'flights.roundTrip' : 'flights.oneWay') }}
-        </p>
+      <header class="stack-4">
+        <nav class="acme-breadcrumbs" :aria-label="t('detail.breadcrumbs')">
+          <RouterLink to="/">{{ t('nav.flights') }}</RouterLink>
+          <span aria-hidden="true">/</span>
+          <RouterLink :to="backToResults">{{ t('booking.results') }}</RouterLink>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">{{ t('booking.title') }}</span>
+        </nav>
+        <div class="stack">
+          <h1>{{ t('flights.title', { from: origin.city, to: destinationAirport.city }) }}</h1>
+          <p class="small muted">
+            {{ plural('search.travellers', travellerCount(search)) }} ·
+            {{ t(`search.cabin_${search.cabin}`) }} · {{ t(`search.trip_${search.trip}`) }}
+          </p>
+        </div>
+        <nav v-if="search.trip === 'round'" class="steps" :aria-label="t('flights.stepsLabel')">
+          <ol>
+            <li>1. {{ t('flights.stepDepart') }}</li>
+            <li>2. {{ t('flights.stepReturn') }}</li>
+            <li aria-current="step">3. {{ t('flights.stepBook') }}</li>
+          </ol>
+        </nav>
       </header>
 
-      <div class="layout">
-        <div class="legs">
-          <section>
-            <h2>{{ t('booking.departing', { date: date(search.depart, 'long') }) }}</h2>
-            <ul class="mod-card flight-list">
+      <div class="cols">
+        <div class="stack-8">
+          <section class="stack-4">
+            <div class="split">
+              <h2>{{ t('booking.departing', { date: date(search.depart, 'long') }) }}</h2>
+              <RouterLink class="small" :to="changeOutbound">{{
+                t('flights.changeFlight')
+              }}</RouterLink>
+            </div>
+            <ul class="acme-card flight-list">
               <FlightRow
                 :option="outbound!"
-                :total="fareBreakdown([outbound!.fare], search).total"
+                :total="legTotal(outbound!)"
                 :price-note="t('flights.oneWayFare')"
                 :cabin="search.cabin"
                 open
               />
             </ul>
           </section>
-          <section v-if="inbound">
-            <h2>{{ t('booking.returning', { date: date(search.return!, 'long') }) }}</h2>
-            <ul class="mod-card flight-list">
+          <section v-if="inbound" class="stack-4">
+            <div class="split">
+              <h2>{{ t('booking.returning', { date: date(search.return!, 'long') }) }}</h2>
+              <RouterLink class="small" :to="backToResults">{{
+                t('flights.changeFlight')
+              }}</RouterLink>
+            </div>
+            <ul class="acme-card flight-list">
               <FlightRow
                 :option="inbound"
-                :total="fareBreakdown([inbound.fare], search).total"
+                :total="legTotal(inbound)"
                 :price-note="t('flights.oneWayFare')"
                 :cabin="search.cabin"
                 open
@@ -166,51 +216,75 @@ function addToTrips() {
           </section>
         </div>
 
-        <aside class="mod-card summary">
-          <div class="mod-card__body">
-            <h2>{{ t('booking.priceTitle') }}</h2>
-            <table class="mod-table fares">
-              <tbody>
-                <tr v-for="line in lines" :key="line.key">
-                  <th scope="row">{{ plural(`booking.${line.key}`, line.count) }}</th>
-                  <td class="mod-table__num">{{ money(line.amount) }}</td>
-                </tr>
-              </tbody>
-              <tfoot>
-                <tr>
-                  <th scope="row">{{ t('booking.total') }}</th>
-                  <td class="mod-table__num total">{{ money(breakdown.total) }}</td>
-                </tr>
-              </tfoot>
-            </table>
-            <p class="mod-help">{{ t('booking.fareNote') }}</p>
-
-            <div class="actions">
-              <button class="mod-btn mod-btn--primary" type="button" @click="addToTrips">
-                {{ t('booking.addToTrips') }}
-              </button>
-              <label class="mod-switch">
-                <input type="checkbox" :checked="tracked" @change="flights.toggleTracked(search)" />
-                {{ t('flights.trackPrices') }}
-              </label>
+        <aside class="stack-4">
+          <section class="acme-card">
+            <div class="acme-card__body stack-4">
+              <h2>{{ t('booking.priceTitle') }}</h2>
+              <table class="acme-table fares">
+                <tbody>
+                  <tr v-for="line in lines" :key="line.key">
+                    <th scope="row">{{ line.label }}</th>
+                    <td class="acme-table__num">{{ money(line.amount) }}</td>
+                  </tr>
+                </tbody>
+                <tfoot>
+                  <tr>
+                    <th scope="row">
+                      <span class="row-name">{{ t('booking.total') }}</span>
+                      <span v-if="party.length === 1" class="row-sub">
+                        {{ plural(`booking.${party[0]!.key}`, party[0]!.count) }}
+                      </span>
+                    </th>
+                    <td class="acme-table__num big-price total">{{ money(breakdown.total) }}</td>
+                  </tr>
+                </tfoot>
+              </table>
+              <ul v-if="party.length > 1" class="party small muted">
+                <li v-for="line in party" :key="line.key" class="split">
+                  <span>{{ plural(`booking.${line.key}`, line.count) }}</span>
+                  <span class="num">{{ money(line.amount) }}</span>
+                </li>
+              </ul>
+              <p class="tiny muted">{{ t('booking.fareNote') }}</p>
+              <div class="stack-4 actions">
+                <button
+                  class="acme-btn acme-btn--primary acme-btn--lg acme-btn--block"
+                  type="button"
+                  @click="addToTrips"
+                >
+                  {{ t('booking.addToTrips') }}
+                </button>
+                <label class="acme-switch">
+                  <input
+                    type="checkbox"
+                    :checked="tracked"
+                    @change="flights.toggleTracked(search)"
+                  />
+                  {{ t('flights.trackPrices') }}
+                </label>
+              </div>
             </div>
+          </section>
 
-            <div class="mod-alert demo" role="status">
-              <span class="mod-alert__icon"><StatusIcon variant="info" /></span>
-              <p>{{ t('booking.demoNote') }}</p>
-            </div>
-            <RouterLink v-if="guide" class="guide" :to="`/destinations/${guide.slug}`">
-              {{ t('topPick.readGuideNamed', { name: guide.name }) }}
-            </RouterLink>
+          <div class="acme-alert">
+            <span class="acme-alert__icon"><StatusIcon variant="info" /></span>
+            <p>{{ t('booking.demoNote') }}</p>
           </div>
+
+          <RouterLink v-if="guide" class="small" :to="`/destinations/${guide.slug}`">
+            {{ t('topPick.readGuideNamed', { name: guide.name }) }}
+          </RouterLink>
         </aside>
       </div>
     </template>
 
-    <div v-else class="mod-card empty-state">
+    <div v-else class="acme-card empty-state">
       <h1>{{ t('booking.missingTitle') }}</h1>
       <p class="muted">{{ t('booking.missingBody') }}</p>
-      <RouterLink class="mod-btn mod-btn--primary" :to="search ? { path: '/flights', query: toQuery(search) } : '/'">
+      <RouterLink
+        class="acme-btn acme-btn--primary"
+        :to="search ? { path: '/flights', query: toQuery(search) } : '/'"
+      >
         {{ t('booking.searchAgain') }}
       </RouterLink>
     </div>
@@ -218,107 +292,37 @@ function addToTrips() {
 </template>
 
 <style scoped>
-.booking {
-  padding-top: var(--mod-space-4);
-}
-
-.mod-breadcrumbs {
-  margin-bottom: var(--mod-space-4);
-}
-
-.head {
-  margin-bottom: var(--mod-space-4);
-}
-
-.head h1 {
-  margin: var(--mod-space-1) 0 0;
-}
-
-.sub {
-  margin: var(--mod-space-1) 0 0;
-  color: var(--mod-ink-2);
-}
-
-.layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 340px;
-  gap: var(--mod-space-5);
-  align-items: start;
-}
-
-.legs {
-  display: grid;
-  gap: var(--mod-space-4);
-}
-
-.legs h2,
-.summary h2 {
-  margin: 0 0 var(--mod-space-3);
-  font-size: var(--mod-size-heading-3);
-}
-
 .flight-list {
   margin: 0;
   padding: 0;
 }
 
-.summary {
-  position: sticky;
-  top: 5rem;
-}
-
-.fares th {
-  padding: var(--mod-space-3) 0;
-  border-block-end: 1px solid var(--mod-rule);
-  text-transform: none;
-  letter-spacing: 0;
-  font-size: var(--mod-size-small);
-  font-weight: 400;
-  color: var(--mod-ink);
-}
-
-.fares td {
+/* The receipt sits flush with the card's own padding. */
+.fares :is(th, td) {
   padding-inline: 0;
 }
 
-.fares tfoot th {
-  font-weight: 600;
+.fares tbody tr:hover {
+  background: none;
 }
 
-.fares tfoot th,
-.fares tfoot td {
-  border-block-end: none;
-  font-size: var(--mod-size-small);
-  color: var(--mod-ink);
+.fares tfoot :is(th, td) {
+  padding-block: var(--acme-space-3) 0;
+  border: 0;
+  background: none;
+  font-size: var(--acme-text-sm);
+  color: var(--acme-color-text);
 }
 
-.total {
-  font-size: var(--mod-size-heading-3) !important;
-  font-weight: 600;
+.fares .total {
+  font-size: var(--acme-text-2xl);
 }
 
-.actions {
+.party {
   display: grid;
-  gap: var(--mod-space-3);
-  margin: var(--mod-space-3) 0;
-}
-
-.demo {
-  margin: 0 0 var(--mod-space-3);
-}
-
-.guide {
-  font-size: var(--mod-size-small);
-  font-weight: 600;
-}
-
-@media (max-width: 900px) {
-  .layout {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .summary {
-    position: static;
-  }
+  gap: var(--acme-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 </style>

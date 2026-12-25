@@ -9,7 +9,7 @@ import type { FlightSearch } from '@/types/flights'
 
 /**
  * Cheapest total by departure date over a 60-day window, trip length held
- * fixed. One series, so no legend: Ink bars carry the data and only the
+ * fixed. One series, so no legend: Graphite bars carry the data and only the
  * searched date takes Blue. The cheapest bar is the one direct label.
  */
 const props = defineProps<{
@@ -88,7 +88,7 @@ function labelAlign(index: number) {
     <!-- Time runs left to right in every language, so the plot and its paging stay LTR. -->
     <div class="toolbar" dir="ltr">
       <button
-        class="mod-btn mod-btn--secondary mod-btn--sm"
+        class="acme-btn acme-btn--secondary acme-btn--sm"
         type="button"
         :disabled="start <= firstDay"
         @click="page(-1)"
@@ -97,13 +97,15 @@ function labelAlign(index: number) {
       </button>
       <p class="readout num" aria-live="polite" :dir="dir">
         <template v-if="hovered">
-          <strong>{{ hovered.total === null ? t('dates.noFlights') : money(hovered.total) }}</strong>
+          <strong>{{
+            hovered.total === null ? t('dates.noFlights') : money(hovered.total)
+          }}</strong>
           <span class="muted"> · {{ date(hovered.date, 'long') }}</span>
         </template>
         <span v-else class="muted">{{ t('graph.hint') }}</span>
       </p>
       <button
-        class="mod-btn mod-btn--secondary mod-btn--sm"
+        class="acme-btn acme-btn--secondary acme-btn--sm"
         type="button"
         :disabled="start >= lastStart"
         @click="page(1)"
@@ -120,7 +122,12 @@ function labelAlign(index: number) {
         <div class="gridlines" aria-hidden="true">
           <span v-for="tick in ticks" :key="tick"></span>
         </div>
-        <div class="bars" role="group" :aria-label="t('graph.title')" @pointerleave="hovered = null">
+        <div
+          class="bars"
+          role="group"
+          :aria-label="t('graph.title')"
+          @pointerleave="hovered = null"
+        >
           <button
             v-for="(day, index) in days"
             :key="day.date"
@@ -150,11 +157,7 @@ function labelAlign(index: number) {
           </button>
         </div>
         <div class="x-axis" aria-hidden="true">
-          <span
-            v-for="(day, index) in days"
-            :key="day.date"
-            :class="{ minor: index % 14 !== 0 }"
-          >
+          <span v-for="(day, index) in days" :key="day.date" :class="{ minor: index % 14 !== 0 }">
             {{ axisLabel(day.date, index) }}
           </span>
         </div>
@@ -164,17 +167,17 @@ function labelAlign(index: number) {
     <details class="table-view">
       <summary>{{ t('graph.showTable') }}</summary>
       <div class="table-wrap">
-        <table class="mod-table">
+        <table class="acme-table">
           <thead>
             <tr>
               <th scope="col">{{ t('graph.departure') }}</th>
-              <th scope="col" class="mod-table__num">{{ t('graph.cheapest') }}</th>
+              <th scope="col" class="acme-table__num">{{ t('graph.cheapest') }}</th>
             </tr>
           </thead>
           <tbody>
             <tr v-for="day in days" :key="day.date">
               <td>{{ date(day.date, 'long') }}</td>
-              <td class="mod-table__num">
+              <td class="acme-table__num">
                 {{ day.total === null ? t('dates.noFlights') : money(day.total) }}
               </td>
             </tr>
@@ -188,40 +191,40 @@ function labelAlign(index: number) {
 <style scoped>
 .price-graph {
   display: grid;
-  gap: var(--mod-space-3);
+  gap: var(--acme-space-3);
 }
 
 .toolbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--mod-space-3);
+  gap: var(--acme-space-3);
 }
 
 .readout {
   margin: 0;
   text-align: center;
-  font-size: var(--mod-size-small);
+  font-size: var(--acme-text-sm);
 }
 
 .plot {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
-  gap: var(--mod-space-2);
+  gap: var(--acme-space-2);
   /* The lane the direct label sits in, clear of every bar. */
-  padding-top: var(--mod-space-4);
+  padding-top: var(--acme-space-6);
 }
 
 .y-axis {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  block-size: 200px;
-  font-size: var(--mod-size-label);
-  color: var(--mod-ink-2);
+  block-size: calc(200px + 1lh);
+  font-size: var(--acme-text-xs);
+  color: var(--acme-color-text-muted);
   text-align: end;
   /* Centre each tick label on its gridline. */
-  margin-block: -0.5em;
+  margin-block: -0.5lh;
 }
 
 .area {
@@ -241,12 +244,12 @@ function labelAlign(index: number) {
 
 .gridlines span {
   block-size: 1px;
-  background: var(--mod-rule);
+  background: var(--acme-color-border);
 }
 
 /* The baseline is the one rule that reads as an axis. */
 .gridlines span:last-child {
-  background: var(--mod-ink);
+  background: var(--acme-color-border-strong);
 }
 
 .bars {
@@ -265,6 +268,7 @@ function labelAlign(index: number) {
   padding: 0 1px;
   border: none;
   background: none;
+  font: inherit;
   cursor: pointer;
 }
 
@@ -281,9 +285,9 @@ function labelAlign(index: number) {
   inline-size: 100%;
   max-inline-size: 24px;
   min-block-size: 2px;
-  border-radius: var(--mod-radius-none) var(--mod-radius-none) 0 0;
-  background: var(--mod-data-line);
-  transition: filter var(--mod-duration-fast) var(--mod-ease-out);
+  border-radius: var(--acme-radius-sm) var(--acme-radius-sm) 0 0;
+  background: var(--acme-color-data);
+  transition: filter var(--acme-duration-fast) var(--acme-ease-out);
 }
 
 .slot:hover .bar,
@@ -292,7 +296,7 @@ function labelAlign(index: number) {
 }
 
 .bar.selected {
-  background: var(--mod-data-highlight);
+  background: var(--acme-color-data-highlight);
 }
 
 .leader {
@@ -300,16 +304,16 @@ function labelAlign(index: number) {
   inset-block-start: 0;
   inset-inline-start: 50%;
   inline-size: 1px;
-  background: var(--mod-ink);
+  background: var(--acme-color-border-strong);
   pointer-events: none;
 }
 
 .direct-label {
   position: absolute;
   inset-block-end: calc(100% + 4px);
-  font-size: var(--mod-size-label);
+  font-size: var(--acme-text-xs);
   font-weight: 600;
-  color: var(--mod-ink);
+  color: var(--acme-color-text);
   white-space: nowrap;
   pointer-events: none;
 }
@@ -330,10 +334,16 @@ function labelAlign(index: number) {
 .x-axis {
   display: grid;
   grid-template-columns: repeat(60, minmax(0, 1fr));
-  padding-top: var(--mod-space-1);
+  padding-top: var(--acme-space-1);
   font-size: 0.625rem;
-  color: var(--mod-ink-2);
+  color: var(--acme-color-text-muted);
   white-space: nowrap;
+}
+
+/* Dates in Arabic and Urdu read right to left inside the left-to-right plot. */
+.x-axis span {
+  text-align: left;
+  unicode-bidi: plaintext;
 }
 
 @media (max-width: 560px) {
@@ -344,13 +354,13 @@ function labelAlign(index: number) {
 
 .table-view summary {
   cursor: pointer;
-  font-size: var(--mod-size-small);
-  color: var(--mod-blue);
+  font-size: var(--acme-text-sm);
+  color: var(--acme-color-link);
 }
 
 .table-view .table-wrap {
   max-block-size: 260px;
   overflow: auto;
-  margin-top: var(--mod-space-2);
+  margin-top: var(--acme-space-2);
 }
 </style>

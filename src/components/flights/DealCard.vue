@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
+import SeasonBadge from '@/components/common/SeasonBadge.vue'
 import { useDestinationsStore } from '@/stores/destinations'
 import { toQuery } from '@/lib/flightSearch'
 import { useI18n } from '@/i18n'
-import StatusIcon from '@/components/common/StatusIcon.vue'
 import type { Deal } from '@/lib/deals'
 
 /** A catalog destination with its cheapest round trip from the chosen airport. */
@@ -24,92 +24,56 @@ const flightsRoute = computed(() => ({ path: '/flights', query: toQuery(props.de
 </script>
 
 <template>
-  <article class="mod-card mod-card--interactive deal-card">
-    <div class="mod-card__body body">
-      <div class="head">
+  <article class="acme-card deal-card">
+    <div class="acme-card__body stack-4">
+      <div class="split">
         <div>
-          <h3 class="mod-card__title">{{ deal.destination.name }}</h3>
-          <p class="where">{{ deal.destination.country }} · {{ region(deal.destination.region) }}</p>
+          <h3>{{ deal.destination.name }}</h3>
+          <p class="small muted">
+            {{ deal.destination.country }} · {{ region(deal.destination.region) }}
+          </p>
         </div>
-        <span v-if="store.inSeason(deal.destination)" class="mod-badge mod-badge--success">
-          <StatusIcon variant="success" :size="12" />
-          {{ t('common.inSeasonNow') }}
-        </span>
+        <SeasonBadge v-if="store.inSeason(deal.destination)" />
       </div>
 
-      <p class="price">
-        <span class="amount">{{ money(deal.total) }}</span>
-        <span class="note">{{ t('flights.roundTrip') }}</span>
-      </p>
-      <p class="facts num">
-        {{ date(deal.search.depart) }} – {{ date(deal.search.return!) }}
-      </p>
-      <p class="facts">{{ stops }} · {{ duration(deal.outbound.durationMin) }}</p>
+      <div>
+        <p class="fare">
+          <span class="big-price amount">{{ money(deal.total) }}</span>
+          <span class="tiny muted">{{ t('flights.roundTrip') }}</span>
+        </p>
+        <p class="small muted num">
+          {{ date(deal.search.depart, 'day') }} – {{ date(deal.search.return!, 'day') }}
+        </p>
+        <p class="small muted">{{ stops }} · {{ duration(deal.outbound.durationMin) }}</p>
+      </div>
     </div>
 
-    <div class="mod-card__footer actions">
-      <RouterLink class="mod-btn mod-btn--secondary mod-btn--sm" :to="flightsRoute">
+    <div class="acme-card__footer actions">
+      <RouterLink class="acme-btn acme-btn--secondary acme-btn--sm" :to="flightsRoute">
         {{ t('deals.viewFlights') }}
-        <span class="mod-visually-hidden">{{ t('deals.toPlace', { name: deal.destination.name }) }}</span>
+        <span class="acme-visually-hidden">{{
+          t('deals.toPlace', { name: deal.destination.name })
+        }}</span>
       </RouterLink>
-      <RouterLink class="guide-link" :to="`/destinations/${deal.destination.slug}`">
+      <RouterLink class="small" :to="`/destinations/${deal.destination.slug}`">
         {{ t('deals.guide') }}
-        <span class="mod-visually-hidden">{{ t('deals.toPlace', { name: deal.destination.name }) }}</span>
+        <span class="acme-visually-hidden">{{
+          t('deals.toPlace', { name: deal.destination.name })
+        }}</span>
       </RouterLink>
     </div>
   </article>
 </template>
 
 <style scoped>
-.body {
-  display: grid;
-  gap: var(--mod-space-1);
-}
-
-.head {
+.fare {
   display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: var(--mod-space-3);
-  margin-bottom: var(--mod-space-2);
-}
-
-.where {
-  margin: 0;
-  font-size: var(--mod-size-small);
-  color: var(--mod-ink-2);
-}
-
-.price {
-  display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
-  gap: var(--mod-space-2);
-  margin: 0;
-}
-
-.amount {
-  font-size: var(--mod-size-heading-2);
-  font-weight: 700;
-  letter-spacing: var(--mod-tracking-heading-2);
-}
-
-.note {
-  font-size: var(--mod-size-label);
-  color: var(--mod-ink-2);
-}
-
-.facts {
-  margin: 0;
-  font-size: var(--mod-size-small);
-  color: var(--mod-ink-2);
+  gap: var(--acme-space-1);
 }
 
 .actions {
   justify-content: space-between;
-}
-
-.guide-link {
-  font-size: var(--mod-size-small);
-  font-weight: 600;
 }
 </style>

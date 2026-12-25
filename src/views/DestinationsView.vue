@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { useDestinationsStore } from '@/stores/destinations'
 import { useI18n } from '@/i18n'
 import DestinationCard from '@/components/destinations/DestinationCard.vue'
-import StatusIcon from '@/components/common/StatusIcon.vue'
+import SeasonBadge from '@/components/common/SeasonBadge.vue'
+import TabSet from '@/components/common/TabSet.vue'
 import type { MonthKey } from '@/types/travel'
 
 const store = useDestinationsStore()
@@ -12,6 +13,10 @@ const { t, money, month, region, tag } = useI18n()
 
 /** Cards or the side-by-side compare table. View state only — nothing persists. */
 const layout = ref<'cards' | 'table'>('cards')
+const layouts = computed(() => [
+  { id: 'cards' as const, label: t('destinations.cards') },
+  { id: 'table' as const, label: t('destinations.compare') },
+])
 
 function monthsOf(months: MonthKey[]) {
   return months.map((m) => month(m, true)).join(', ')
@@ -20,70 +25,39 @@ function monthsOf(months: MonthKey[]) {
 
 <template>
   <main class="page catalog">
-    <header class="head">
-      <div>
-        <p class="kicker">{{ t('destinations.eyebrow') }}</p>
-        <h1>{{ t('destinations.title') }}</h1>
-        <p class="sub">
-          {{
-            t('destinations.resultCount', {
-              count: store.filtered.length,
-              total: store.catalog.length,
-            })
-          }}. {{ t('destinations.sortNote') }}
-        </p>
-      </div>
-
-      <div class="mod-tabs" role="tablist" :aria-label="t('destinations.layoutLabel')">
-        <button
-          class="mod-tab"
-          type="button"
-          role="tab"
-          :aria-selected="layout === 'cards'"
-          @click="layout = 'cards'"
-        >
-          {{ t('destinations.cards') }}
-        </button>
-        <button
-          class="mod-tab"
-          type="button"
-          role="tab"
-          :aria-selected="layout === 'table'"
-          @click="layout = 'table'"
-        >
-          {{ t('destinations.compare') }}
-        </button>
-      </div>
-    </header>
-
-    <div class="layout">
-      <aside class="mod-card filters" :aria-label="t('destinations.filtersLabel')">
-        <div class="filters-head">
-          <h2>{{ t('destinations.filters') }}</h2>
-          <button
-            v-if="store.hasActiveFilters"
-            class="mod-btn mod-btn--ghost mod-btn--sm"
-            type="button"
-            @click="store.resetFilters()"
-          >
-            {{ t('common.reset') }}
-          </button>
+    <section class="stack-4">
+      <div class="split split--center">
+        <div class="stack">
+          <h1>{{ t('destinations.title') }}</h1>
+          <p class="lede" aria-live="polite">
+            {{
+              t('destinations.resultCount', {
+                count: store.filtered.length,
+                total: store.catalog.length,
+              })
+            }}. {{ t('destinations.sortNote') }}
+          </p>
         </div>
+        <RouterLink class="acme-btn acme-btn--secondary" to="/wishlist">
+          {{ t('nav.wishlist') }}
+        </RouterLink>
+      </div>
 
-        <div class="mod-field">
-          <label class="mod-label" for="f-query">{{ t('destinations.search') }}</label>
+      <form class="filters" :aria-label="t('destinations.filtersLabel')" @submit.prevent>
+        <div class="acme-field">
+          <label class="acme-label" for="f-query">{{ t('destinations.search') }}</label>
           <input
             id="f-query"
             v-model="store.query"
-            class="mod-input"
+            class="acme-input"
             type="search"
             :placeholder="t('destinations.searchPlaceholder')"
           />
         </div>
 
-        <div class="mod-field">
-          <label class="mod-label" for="f-region">{{ t('destinations.region') }}</label>
-          <select id="f-region" v-model="store.region" class="mod-input">
+        <div class="acme-field">
+          <label class="acme-label" for="f-region">{{ t('destinations.region') }}</label>
+          <select id="f-region" v-model="store.region" class="acme-input">
             <option value="all">{{ t('destinations.allRegions') }}</option>
             <option v-for="item in store.regions" :key="item" :value="item">
               {{ region(item) }}
@@ -91,21 +65,22 @@ function monthsOf(months: MonthKey[]) {
           </select>
         </div>
 
-        <div class="mod-field">
-          <label class="mod-label" for="f-tag">{{ t('destinations.vibe') }}</label>
-          <select id="f-tag" v-model="store.tag" class="mod-input">
+        <div class="acme-field">
+          <label class="acme-label" for="f-tag">{{ t('destinations.vibe') }}</label>
+          <select id="f-tag" v-model="store.tag" class="acme-input">
             <option value="all">{{ t('destinations.anyVibe') }}</option>
             <option v-for="item in store.allTags" :key="item" :value="item">{{ tag(item) }}</option>
           </select>
         </div>
 
-        <div class="mod-field">
-          <label class="mod-label" for="f-budget">
+        <div class="acme-field">
+          <label class="acme-label" for="f-budget">
             {{ t('destinations.maxBudget', { amount: money(store.maxDailyBudget) }) }}
           </label>
           <input
             id="f-budget"
             v-model.number="store.maxDailyBudget"
+            class="range"
             type="range"
             min="50"
             max="250"
@@ -113,13 +88,37 @@ function monthsOf(months: MonthKey[]) {
           />
         </div>
 
-        <label class="mod-switch">
+        <label class="acme-switch season-switch">
           <input v-model="store.inSeasonOnly" type="checkbox" />
           {{ t('destinations.inSeasonOnly') }}
         </label>
-      </aside>
+      </form>
+    </section>
 
-      <div class="results">
+    <section class="stack-4">
+      <div class="split split--center">
+        <TabSet
+          v-model="layout"
+          class="layouts"
+          :label="t('destinations.layoutLabel')"
+          :tabs="layouts"
+          controls="catalog-panel"
+        />
+        <button
+          v-if="store.hasActiveFilters && store.filtered.length"
+          class="acme-btn acme-btn--ghost acme-btn--sm"
+          type="button"
+          @click="store.resetFilters()"
+        >
+          {{ t('common.reset') }}
+        </button>
+      </div>
+
+      <div
+        id="catalog-panel"
+        role="tabpanel"
+        :aria-label="t(layout === 'cards' ? 'destinations.cards' : 'destinations.compare')"
+      >
         <div v-if="store.filtered.length && layout === 'cards'" class="card-grid">
           <DestinationCard
             v-for="destination in store.filtered"
@@ -131,183 +130,97 @@ function monthsOf(months: MonthKey[]) {
           />
         </div>
 
-        <div v-else-if="store.filtered.length" class="mod-card table-card">
-          <div class="table-wrap">
-            <table class="mod-table compare">
-              <thead>
-                <tr>
-                  <th scope="col">{{ t('destinations.colDestination') }}</th>
-                  <th scope="col">{{ t('destinations.region') }}</th>
-                  <th scope="col">{{ t('destinations.colVibes') }}</th>
-                  <th scope="col">{{ t('destinations.colMonths') }}</th>
-                  <th scope="col" class="mod-table__num" aria-sort="ascending">
-                    <span class="sorted">
-                      {{ t('destinations.colDay') }}
-                      <svg
-                        width="12"
-                        height="12"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="2.5"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        aria-hidden="true"
-                        focusable="false"
-                      >
-                        <path d="m18 15-6-6-6 6" />
-                      </svg>
-                    </span>
-                  </th>
-                  <th scope="col" class="mod-table__num">{{ t('destinations.colSaved') }}</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr v-for="d in store.filtered" :key="d.slug">
-                  <td>
-                    <RouterLink class="row-name" :to="`/destinations/${d.slug}`">
-                      {{ d.name }}
-                    </RouterLink>
-                    <span class="row-sub">{{ d.country }} · {{ d.tagline }}</span>
-                  </td>
-                  <td>{{ region(d.region) }}</td>
-                  <td>{{ d.tags.map(tag).join(', ') }}</td>
-                  <td>
-                    {{ monthsOf(d.bestMonths) }}
-                    <span v-if="store.inSeason(d)" class="mod-badge mod-badge--success now">
-                      <StatusIcon variant="success" :size="12" />
-                      {{ t('common.now') }}
-                    </span>
-                  </td>
-                  <td class="mod-table__num price">{{ money(d.dailyBudget) }}</td>
-                  <td class="mod-table__num">
+        <div v-else-if="store.filtered.length" class="framed framed--stack">
+          <table class="acme-table compare" :aria-label="t('destinations.title')">
+            <thead>
+              <tr>
+                <th scope="col">{{ t('destinations.colDestination') }}</th>
+                <th scope="col">{{ t('destinations.region') }}</th>
+                <th scope="col">{{ t('destinations.colVibes') }}</th>
+                <th scope="col">{{ t('destinations.colMonths') }}</th>
+                <th scope="col" class="acme-table__num" aria-sort="ascending">
+                  {{ t('destinations.colDay') }}
+                </th>
+                <th scope="col" class="acme-table__num">{{ t('destinations.colWeek') }}</th>
+                <th scope="col">
+                  <span class="acme-visually-hidden">{{ t('destinations.colSaved') }}</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="d in store.filtered" :key="d.slug">
+                <th scope="row" class="place">
+                  <RouterLink class="row-name" :to="`/destinations/${d.slug}`">
+                    {{ d.name }}
+                  </RouterLink>
+                  <span class="row-sub">{{ d.country }} · {{ d.tagline }}</span>
+                </th>
+                <td :data-label="t('destinations.region')">{{ region(d.region) }}</td>
+                <td :data-label="t('destinations.colVibes')">{{ d.tags.map(tag).join(', ') }}</td>
+                <td :data-label="t('destinations.colMonths')">
+                  <SeasonBadge v-if="store.inSeason(d)" />
+                  <span class="row-sub">{{ monthsOf(d.bestMonths) }}</span>
+                </td>
+                <td class="acme-table__num row-name price" :data-label="t('destinations.colDay')">
+                  {{ money(d.dailyBudget) }}
+                </td>
+                <td class="acme-table__num" :data-label="t('destinations.colWeek')">
+                  {{ money(d.dailyBudget * 7) }}
+                </td>
+                <td>
+                  <div class="row-actions">
                     <button
-                      class="mod-btn mod-btn--ghost mod-btn--sm wish"
+                      class="acme-btn acme-btn--ghost acme-btn--sm wish"
                       type="button"
-                      :class="{ on: store.isWishlisted(d.slug) }"
                       :aria-pressed="store.isWishlisted(d.slug)"
+                      :aria-label="
+                        store.isWishlisted(d.slug)
+                          ? t('card.removeAria', { name: d.name })
+                          : t('card.saveAria', { name: d.name })
+                      "
                       @click="store.toggleWishlist(d.slug)"
                     >
                       {{ store.isWishlisted(d.slug) ? t('card.saved') : t('card.save') }}
                     </button>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
         </div>
 
-        <div v-else class="mod-card empty-state">
+        <div v-else class="acme-card empty-state">
           <h2>{{ t('destinations.emptyTitle') }}</h2>
           <p class="muted">
             {{ t('destinations.emptyBody', { count: store.catalog.length }) }}
           </p>
-          <button class="mod-btn mod-btn--primary" type="button" @click="store.resetFilters()">
+          <button class="acme-btn acme-btn--primary" type="button" @click="store.resetFilters()">
             {{ t('destinations.resetFilters') }}
           </button>
         </div>
       </div>
-    </div>
+    </section>
   </main>
 </template>
 
 <style scoped>
-.head {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--mod-space-4);
-  flex-wrap: wrap;
-  margin-bottom: var(--mod-space-4);
-}
-
-.head h1 {
-  margin: var(--mod-space-2) 0 0;
-}
-
-.sub {
-  margin: var(--mod-space-2) 0 0;
-  color: var(--mod-ink-2);
-  max-width: 56ch;
-}
-
-.mod-tabs {
-  align-self: center;
-}
-
-.layout {
-  display: grid;
-  grid-template-columns: 260px minmax(0, 1fr);
-  gap: var(--mod-space-5);
-  align-items: start;
-}
-
 .filters {
-  padding: var(--mod-space-4);
-  display: flex;
-  flex-direction: column;
-  gap: var(--mod-space-4);
-  position: sticky;
-  /* Clears the sticky top bar. */
-  top: var(--mod-space-8);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  align-items: end;
+  gap: var(--acme-space-4);
 }
 
-.filters-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
+.range,
+.season-switch {
+  min-block-size: var(--acme-control-md);
 }
 
-.filters-head h2 {
-  margin: 0;
-  font-size: var(--mod-size-heading-3);
+.layouts {
+  flex: 1;
 }
 
-.empty-state h2 {
-  margin: 0 0 var(--mod-space-2);
-  font-size: var(--mod-size-heading-3);
-}
-
-.empty-state p {
-  margin: 0 0 var(--mod-space-4);
-}
-
-.compare .row-name {
-  font-weight: 600;
-}
-
-.compare .row-sub {
-  display: block;
-  color: var(--mod-ink-2);
-  font-size: var(--mod-size-label);
-}
-
-.compare .price {
-  font-weight: 600;
-}
-
-.sorted {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--mod-space-1);
-}
-
-.now {
-  margin-inline-start: var(--mod-space-2);
-}
-
-.wish.on {
-  color: var(--mod-ink);
-  font-weight: 600;
-}
-
-@media (max-width: 900px) {
-  .layout {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .filters {
-    position: static;
-  }
+.place {
+  inline-size: 32%;
 }
 </style>

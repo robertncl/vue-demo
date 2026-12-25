@@ -77,7 +77,7 @@ describe('FlightResultsView', () => {
 
   it('re-sorts cheapest first', async () => {
     const wrapper = await mountView(base)
-    await wrapper.find('input[name="sort"][value="cheapest"]').setValue(true)
+    await wrapper.find('.sort [data-tab="cheapest"]').trigger('click')
 
     expect(wrapper.text()).toContain('Cheapest first')
     const prices = wrapper

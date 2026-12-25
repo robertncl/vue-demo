@@ -529,6 +529,31 @@ export function priceCalendar(
   }))
 }
 
+/** A cheaper day is worth suggesting once it saves this share of the fare. */
+const WORTH_MOVING = 0.05
+
+/**
+ * The closest departure to the one searched that saves a worthwhile amount, or
+ * null when moving the trip wouldn't. Of two days equally far away, the cheaper.
+ */
+export function nearestCheaperDay(
+  search: FlightSearch,
+  observed: string,
+  radius = 3,
+): { date: string; total: number; saving: number } | null {
+  const current = cheapestTotal(search, observed)
+  if (current === null) return null
+  const dates = Array.from({ length: radius * 2 + 1 }, (_, i) =>
+    addDays(search.depart, i - radius),
+  ).filter((date) => date >= observed && date !== search.depart)
+  const distance = (date: string) => Math.abs(daysBetween(search.depart, date))
+  const [best] = priceCalendar(search, dates, observed)
+    .filter((day): day is { date: string; total: number } => day.total !== null)
+    .filter((day) => current - day.total >= current * WORTH_MOVING)
+    .sort((a, b) => distance(a.date) - distance(b.date) || a.total - b.total)
+  return best ? { ...best, saving: current - best.total } : null
+}
+
 export interface GridCell {
   depart: string
   ret: string

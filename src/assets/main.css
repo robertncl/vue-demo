@@ -1,167 +1,409 @@
-@import './fonts.css';
-@import './modernist.css';
+@import './acme.css';
 
-/* App-level layer. Everything below composes Modernist tokens and component
-   classes: no new colour, type or spacing values are introduced here. */
+/* App-level layer: layout only. Everything below composes ACME tokens and
+   component classes; no new colour, type or spacing values are introduced. */
 
 #app {
   min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  background: var(--mod-paper);
+  background: var(--acme-color-canvas);
 }
 
-/* The page well, on the 1280px grid with 32px margins. Every route renders
-   one <main class="page">. */
+/* --------------------------------------------------------------------------
+   Page well. Every route renders one <main class="page">.
+   -------------------------------------------------------------------------- */
 .page {
   flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--acme-space-8);
   width: 100%;
-  max-width: var(--mod-grid-max);
+  max-width: calc(1200px + 2 * var(--acme-gutter));
   margin: 0 auto;
-  padding: var(--mod-space-6) var(--mod-space-5) var(--mod-space-7);
-}
-
-.page--roomy {
-  padding-top: var(--mod-space-8);
+  padding: var(--acme-space-8) var(--acme-gutter) var(--acme-space-16);
 }
 
 .page--narrow {
-  max-width: 880px;
-  padding-top: var(--mod-space-7);
+  max-width: calc(768px + 2 * var(--acme-gutter));
 }
 
-/* Short pages (not found) stay flush left like everything else. */
-.page--slim {
-  max-width: 880px;
-  padding: var(--mod-space-8) var(--mod-space-5);
-}
-
-/* The label that opens most sections: uppercase via CSS, written in
-   sentence case. */
-.kicker {
+.page :is(h1, h2, h3, p) {
   margin: 0;
-  font-size: var(--mod-size-label);
-  line-height: 1.2;
-  font-weight: 600;
-  letter-spacing: var(--mod-tracking-label);
-  text-transform: uppercase;
-  color: var(--mod-ink-2);
 }
 
+.page h1 {
+  font-size: var(--acme-text-3xl);
+}
+
+.page h2 {
+  font-size: var(--acme-text-xl);
+  letter-spacing: var(--acme-tracking-snug);
+}
+
+.page h3 {
+  font-size: var(--acme-text-md);
+  letter-spacing: var(--acme-tracking-snug);
+}
+
+/* --------------------------------------------------------------------------
+   Text
+   -------------------------------------------------------------------------- */
 .muted {
-  color: var(--mod-ink-2);
+  color: var(--acme-color-text-muted);
+}
+
+.small {
+  font-size: var(--acme-text-sm);
+}
+
+.tiny {
+  font-size: var(--acme-text-xs);
 }
 
 .num {
   font-variant-numeric: tabular-nums;
 }
 
-/* The large numeral used for ordered steps and itinerary days: heading-1
-   size, ink, so it reads as part of the type, not decoration. */
-.numeral {
-  font-size: var(--mod-size-heading-1);
-  font-weight: 700;
-  letter-spacing: var(--mod-tracking-heading-1);
-  font-variant-numeric: tabular-nums;
-  color: var(--mod-ink);
-  line-height: 1;
+.lede {
+  max-width: 65ch;
+  color: var(--acme-color-text-muted);
 }
 
-/* Section openers: a 2px ink rule over a heading-2. */
-.section-rule {
-  border-top: var(--mod-stroke-rule) solid var(--mod-ink);
-  padding-top: var(--mod-space-3);
+/* The figure a card is about: a fare, a daily budget. */
+.big-price {
+  font-size: var(--acme-text-2xl);
+  font-weight: 600;
+  letter-spacing: var(--acme-tracking-tight);
+  line-height: var(--acme-leading-tight);
+  font-variant-numeric: tabular-nums;
+}
+
+/* --------------------------------------------------------------------------
+   Layout
+   -------------------------------------------------------------------------- */
+.stack,
+.stack-4,
+.stack-8 {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--acme-space-2);
+}
+
+.stack-4 {
+  gap: var(--acme-space-4);
+}
+
+.stack-8 {
+  gap: var(--acme-space-8);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--acme-space-3);
+}
+
+/* Two ends of a line: a heading and its action, a label and its amount. */
+.split {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--acme-space-2) var(--acme-space-4);
+}
+
+.split--center {
+  align-items: center;
 }
 
 .card-grid {
   display: grid;
-  gap: var(--mod-space-4);
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: var(--acme-space-6);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
 }
 
-/* Tables sit straight on the page; the column-label rule does the framing. */
-.table-card {
-  padding: 0;
+.card-grid--wide {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
 }
 
-.table-wrap {
+/* Main column with a 320px rail, side by side from 1024px. */
+.cols {
+  display: grid;
+  gap: var(--acme-space-8);
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+}
+
+.rule {
+  border-block-start: 1px solid var(--acme-color-border);
+  padding-block-start: var(--acme-space-4);
+}
+
+@media (min-width: 1024px) {
+  .cols {
+    grid-template-columns: minmax(0, 1fr) 320px;
+  }
+
+  .cols--start {
+    grid-template-columns: 320px minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 639.98px) {
+  .page {
+    gap: var(--acme-space-6);
+    padding-block: var(--acme-space-5) var(--acme-space-8);
+  }
+
+  .page h1 {
+    font-size: var(--acme-text-2xl);
+  }
+
+  /* The app bar's back button does this job on a phone. */
+  .page .acme-breadcrumbs {
+    display: none;
+  }
+
+  /* Runs a list to the screen's edges, as ACME draws lists on phones. */
+  .bleed {
+    margin-inline: calc(var(--acme-gutter) * -1);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Tables, in a bordered frame that scrolls sideways when it must
+   -------------------------------------------------------------------------- */
+.framed {
+  border: 1px solid var(--acme-color-border);
+  border-radius: var(--acme-radius-lg);
+  overflow: hidden;
+}
+
+/* Positioned, so visually hidden text inside scrolls with it instead of widening the page. */
+.framed--scroll {
+  position: relative;
   overflow-x: auto;
 }
 
-a.mod-btn {
-  text-decoration: none;
+.framed .acme-table thead th {
+  border-block-start: 0;
 }
 
-.empty-state {
-  padding: var(--mod-space-7) 0;
-  align-items: flex-start;
+.framed .acme-table tbody:last-child tr:last-child > * {
+  border-block-end: 0;
 }
 
-.empty-state > :last-child {
-  margin-bottom: 0;
+/* A row's own heading reads as content, not as a column label. */
+.acme-table tbody th {
+  padding: var(--acme-space-3);
+  border-block-start: 0;
+  background: none;
+  font-size: var(--acme-text-sm);
+  font-weight: 400;
+  color: var(--acme-color-text);
+  white-space: normal;
 }
 
-/* Range inputs take the interaction blue, like every checked control. */
-input[type='range'] {
-  accent-color: var(--mod-blue);
-  width: 100%;
+.acme-table :is(tbody th, td) {
+  vertical-align: top;
 }
 
-select.mod-input {
-  cursor: pointer;
+.row-name {
+  font-weight: 600;
 }
 
-/* A row of mutually exclusive choices: visually hidden radios inside labels,
-   so the browser keeps arrow-key navigation and form semantics. Joined square
-   44px buttons; the checked one fills ink. */
-.segmented {
-  display: inline-flex;
+/* In a narrow frame each row becomes a block, its heading first and every cell
+   led by its column's name (from data-label), so nothing scrolls sideways. */
+.framed--stack {
+  container-type: inline-size;
+}
+
+@container (max-width: 599.98px) {
+  .framed--stack .acme-table,
+  .framed--stack .acme-table :is(tbody, tr, th, td) {
+    display: block;
+    inline-size: auto;
+  }
+
+  .framed--stack .acme-table thead {
+    display: none;
+  }
+
+  .framed--stack .acme-table tr {
+    padding: var(--acme-space-3) var(--acme-space-4);
+    border-block-end: 1px solid var(--acme-color-border);
+  }
+
+  .framed--stack .acme-table tbody:last-child tr:last-child {
+    border-block-end: 0;
+  }
+
+  .framed--stack .acme-table :is(tbody th, td) {
+    padding: var(--acme-space-1) 0;
+    border: 0;
+    text-align: start;
+  }
+
+  /* Label on the left, value on the right of it. */
+  .framed--stack .acme-table td[data-label] {
+    position: relative;
+    padding-inline-start: 7rem;
+  }
+
+  .framed--stack .acme-table td[data-label]::before {
+    content: attr(data-label);
+    position: absolute;
+    inset-inline-start: 0;
+    inline-size: 6.5rem;
+    font-weight: 400;
+    color: var(--acme-color-text-muted);
+  }
+
+  .framed--stack .row-actions {
+    justify-content: flex-start;
+    padding-block-start: var(--acme-space-1);
+  }
+
+  /* A lone text button lines its label up with the text above it. */
+  .framed--stack .row-actions > .acme-btn--ghost:only-child {
+    margin-inline-start: calc(var(--acme-space-3) * -1);
+  }
+}
+
+.row-sub {
+  display: block;
+  font-size: var(--acme-text-xs);
+  font-weight: 400;
+  color: var(--acme-color-text-muted);
+}
+
+.row-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--acme-space-2);
+}
+
+/* --------------------------------------------------------------------------
+   Figures and bars
+   -------------------------------------------------------------------------- */
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--acme-space-4) var(--acme-space-10);
+  margin: 0;
+}
+
+.facts dt {
+  font-size: var(--acme-text-xs);
+  color: var(--acme-color-text-muted);
+}
+
+.facts dd {
+  margin: 0;
+  font-size: var(--acme-text-2xl);
+  font-weight: 600;
+  letter-spacing: var(--acme-tracking-tight);
+  font-variant-numeric: tabular-nums;
+}
+
+.bar {
+  block-size: 8px;
+  border-radius: var(--acme-radius-sm);
+  background: var(--acme-color-surface-hover);
+  overflow: hidden;
+}
+
+.bar > span {
+  display: block;
+  block-size: 100%;
+  background: var(--acme-color-data);
+}
+
+.bar > .leads {
+  background: var(--acme-color-data-highlight);
+}
+
+/* --------------------------------------------------------------------------
+   Booking steps
+   -------------------------------------------------------------------------- */
+.steps ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--acme-space-2) var(--acme-space-6);
   margin: 0;
   padding: 0;
-  border: 0;
+  list-style: none;
+  font-size: var(--acme-text-sm);
+  color: var(--acme-color-text-muted);
 }
 
-.segmented label + label > span {
-  border-inline-start-width: 0;
-}
-
-.segmented label > span {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--mod-control-height);
-  padding: 0 var(--mod-space-3);
-  border: var(--mod-stroke-rule) solid var(--mod-ink);
-  font-size: var(--mod-size-small);
+.steps [aria-current='step'] {
   font-weight: 600;
-  color: var(--mod-ink);
-  background: var(--mod-paper);
-  white-space: nowrap;
+  color: var(--acme-color-text);
+}
+
+/* --------------------------------------------------------------------------
+   Forms
+   -------------------------------------------------------------------------- */
+.acme-field {
+  min-width: 0;
+}
+
+.acme-field .acme-input {
+  width: 100%;
+  min-width: 0;
+}
+
+select.acme-input {
   cursor: pointer;
-  transition:
-    background-color var(--mod-duration-base) var(--mod-ease-out),
-    color var(--mod-duration-base) var(--mod-ease-out);
 }
 
-.segmented label:hover > span {
-  background: var(--mod-paper-2);
+/* Range inputs are the one native control ACME does not restyle; they take the
+   interaction Blue through accent-color, set in acme.css. */
+input[type='range'] {
+  width: 100%;
+  margin: 0;
 }
 
-.segmented input:checked + span,
-.segmented label:hover input:checked + span {
-  background: var(--mod-ink);
-  color: var(--mod-paper);
+/* --------------------------------------------------------------------------
+   Empty states
+   -------------------------------------------------------------------------- */
+.empty-state {
+  align-items: center;
+  gap: var(--acme-space-3);
+  padding: var(--acme-space-16) var(--acme-space-6);
+  text-align: center;
 }
 
-.segmented input:focus-visible + span {
-  outline: 2px solid var(--mod-blue);
-  outline-offset: 2px;
+.empty-state p {
+  max-width: 60ch;
 }
+
+.empty-state .acme-btn {
+  margin-block-start: var(--acme-space-2);
+}
+
+/* --------------------------------------------------------------------------
+   Writing systems and polyfills
+   -------------------------------------------------------------------------- */
 
 /* Letter-spacing pulls apart the joined letters of Arabic and Urdu and the
-   conjuncts of Devanagari and Bengali, so those languages turn it off. Modernist's
-   kickers, labels and table heads set it, hence !important over their rules. */
-:root:is(:lang(ar), :lang(ur), :lang(hi), :lang(bn)) * {
+   conjuncts of Devanagari and Bengali, so those languages turn it off. ACME's
+   headings and labels set it, hence !important over their rules. The wordmark
+   is a Latin signature and keeps its own spacing. */
+:root:is(:lang(ar), :lang(ur), :lang(hi), :lang(bn)) *:not(.acme-wordmark) {
   letter-spacing: normal !important;
+}
+
+/* ACME positions the switch thumb logically but slides it with a physical
+   translate, so mirror the slide in right-to-left languages. */
+:dir(rtl) .acme-switch input:checked::before {
+  translate: -1rem 0;
 }
 
 /* The popover polyfill marks open popovers with a `.:popover-open` class

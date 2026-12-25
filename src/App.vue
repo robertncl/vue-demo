@@ -2,6 +2,7 @@
 import { RouterView } from 'vue-router'
 import AppHeader from '@/components/layout/AppHeader.vue'
 import AppFooter from '@/components/layout/AppFooter.vue'
+import AppTabBar from '@/components/layout/AppTabBar.vue'
 </script>
 
 <template>
@@ -14,15 +15,16 @@ import AppFooter from '@/components/layout/AppFooter.vue'
   </RouterView>
 
   <AppFooter />
+  <AppTabBar />
 </template>
 
 <style scoped>
-/* Page change: opacity and a 6px translate only, ease-out, nothing overshoots. */
+/* ACME motion: opacity and a 6px translate only, ease-out, nothing overshoots. */
 .fade-enter-active,
 .fade-leave-active {
   transition:
-    opacity var(--mod-duration-slow) var(--mod-ease-out),
-    transform var(--mod-duration-slow) var(--mod-ease-out);
+    opacity var(--acme-duration-slow) var(--acme-ease-out),
+    transform var(--acme-duration-slow) var(--acme-ease-out);
 }
 
 .fade-enter-from,

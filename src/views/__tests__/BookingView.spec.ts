@@ -50,21 +50,32 @@ describe('BookingView', () => {
     localStorage.clear()
   })
 
-  it('itemises the fare for each kind of traveller', async () => {
+  it('itemises each flight, the round trip discount and who is travelling', async () => {
     const wrapper = await mountView(query)
     const breakdown = fareBreakdown([out.fare, ret.fare], { adults: 2, children: 1, infants: 0 })
 
     const rows = wrapper.findAll('.fares tbody tr').map((row) => row.text())
-    expect(rows).toHaveLength(2)
-    expect(rows[0]).toContain('2 adults')
-    expect(rows[1]).toContain('1 child')
+    expect(rows).toHaveLength(3)
+    expect(rows[0]).toContain('Departing flight')
+    expect(rows[1]).toContain('Returning flight')
+    expect(rows[2]).toContain('Round trip discount')
+
+    // The receipt adds up: both flights, less the discount, is the total.
+    const amounts = wrapper
+      .findAll('.fares tbody td')
+      .map((cell) => Number(cell.text().replace(/[^\d]/g, '')))
+    expect(amounts[0]! + amounts[1]! - amounts[2]!).toBe(breakdown.total)
+
+    const party = wrapper.findAll('.party li').map((line) => line.text())
+    expect(party[0]).toContain('2 adults')
+    expect(party[1]).toContain('1 child')
     expect(wrapper.find('.fares .total').text()).toBe(`$${breakdown.total.toLocaleString('en-US')}`)
     expect(wrapper.findAll('.flight-row .details')).toHaveLength(2)
   })
 
   it('turns the booking into a trip with the flights on the itinerary', async () => {
     const wrapper = await mountView(query)
-    await wrapper.find('.actions .mod-btn--primary').trigger('click')
+    await wrapper.find('.actions .acme-btn--primary').trigger('click')
     await flushPromises()
 
     const travel = useTravelStore()
