@@ -5,9 +5,14 @@ import vue from '@vitejs/plugin-vue'
 import vueJsx from '@vitejs/plugin-vue-jsx'
 import vueDevTools from 'vite-plugin-vue-devtools'
 
-// The production bundle loads only same-origin scripts and styles, so 'self' is
-// sufficient everywhere. `data:` is needed for images because Vite inlines small
+// Deny by default, then allow what the production bundle uses: same-origin
+// scripts, styles, fonts and requests. Frames, workers, media, plugins and
+// manifests aren't used, so they stay blocked. `data:` is needed for images because Vite inlines small
 // assets (the logo) as data URIs.
+//
+// Trusted Types closes off DOM injection: browsers that support it refuse a plain
+// string wherever markup or script could run (innerHTML, script.src). Vue's own
+// `vue` policy, which it uses for compiled static templates, is the only one allowed.
 //
 // Applied at build time only: the dev server relies on inline scripts and a
 // websocket for HMR, which this policy would block.
@@ -17,15 +22,16 @@ import vueDevTools from 'vite-plugin-vue-devtools'
 // where the CDN/host allows it, also send `frame-ancestors 'self'` as a response
 // header, which blocks the frame before anything loads.
 const csp = [
-  "default-src 'self'",
+  "default-src 'none'",
   "script-src 'self'",
   "style-src 'self'",
   "img-src 'self' data:",
   "font-src 'self'",
   "connect-src 'self'",
-  "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
+  "require-trusted-types-for 'script'",
+  'trusted-types vue',
 ].join('; ')
 
 function cspPlugin(): Plugin {

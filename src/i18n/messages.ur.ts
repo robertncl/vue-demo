@@ -31,7 +31,10 @@ export const ur: Messages = {
 
   common: {
     aDay: ' فی دن',
-    dayCount: '{count} دن',
+    dayCount: {
+      one: '{count} دن',
+      other: '{count} دن',
+    },
     best: 'بہترین',
     inSeasonNow: 'ابھی موسم ہے',
     reset: 'سب صاف کریں',
@@ -439,7 +442,6 @@ export const ur: Messages = {
 
   planner: {
     eyebrow: 'پروگرام',
-    dayTrip: '{count} دن',
     budget: 'بجٹ',
     spent: 'خرچ',
     remaining: 'باقی',

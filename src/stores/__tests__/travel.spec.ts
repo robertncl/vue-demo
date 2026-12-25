@@ -204,6 +204,14 @@ describe('Travel Store', () => {
     expect(travel.durationOf(null)).toBe(0)
   })
 
+  it('counts a trip that starts and ends on the same day as one day', () => {
+    const travel = useTravelStore()
+    const day = { destination: 'Cairo', startDate: '2026-08-01', budget: 300 }
+
+    expect(travel.durationOf(travel.addTrip({ ...day, endDate: '2026-08-01' }))).toBe(1)
+    expect(travel.durationOf(travel.addTrip({ ...day, endDate: '2026-07-30' }))).toBe(0)
+  })
+
   it('persists trips to localStorage', async () => {
     const travel = useTravelStore()
     travel.addTrip({

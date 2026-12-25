@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { RouterLink, useRoute, type RouteLocationRaw } from 'vue-router'
 import AppIcon from '@/components/common/AppIcon.vue'
 import SettingsMenu from './SettingsMenu.vue'
@@ -31,6 +31,22 @@ const parent = computed<{ to: RouteLocationRaw; label: string; title: string } |
   }
   return null
 })
+
+/** Between phone and desktop widths the links can scroll sideways; bring the current one into view. */
+const nav = ref<HTMLElement | null>(null)
+watch(
+  [() => route.path, nav],
+  () => {
+    const bar = nav.value
+    const link = bar?.querySelector<HTMLElement>('[aria-current="page"]')
+    if (!bar || !link) return
+    // Measured from the box centres, so it works in right-to-left pages too.
+    const at = link.getBoundingClientRect()
+    const box = bar.getBoundingClientRect()
+    bar.scrollLeft += at.left + at.width / 2 - (box.left + box.width / 2)
+  },
+  { flush: 'post' },
+)
 </script>
 
 <template>
@@ -54,7 +70,7 @@ const parent = computed<{ to: RouteLocationRaw; label: string; title: string } |
       <span class="product">{{ t('brand.name') }}</span>
     </RouterLink>
 
-    <nav class="acme-topbar__nav nav" :aria-label="t('nav.primary')">
+    <nav ref="nav" class="acme-topbar__nav nav" :aria-label="t('nav.primary')">
       <RouterLink
         v-for="link in links"
         :key="link.to"

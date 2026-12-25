@@ -24,7 +24,10 @@ export const fr: Messages = {
 
   common: {
     aDay: ' par jour',
-    dayCount: '{count} jours',
+    dayCount: {
+      one: '{count} jour',
+      other: '{count} jours',
+    },
     best: 'Idéal',
     inSeasonNow: 'En saison maintenant',
     reset: 'Tout effacer',
@@ -472,7 +475,6 @@ export const fr: Messages = {
 
   planner: {
     eyebrow: 'Itinéraire',
-    dayTrip: '{count} jours',
     budget: 'Budget',
     spent: 'Dépensé',
     remaining: 'Restant',

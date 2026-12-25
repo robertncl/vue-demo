@@ -29,7 +29,10 @@ export const bn: Messages = {
 
   common: {
     aDay: ' প্রতিদিন',
-    dayCount: '{count} দিন',
+    dayCount: {
+      one: '{count} দিন',
+      other: '{count} দিন',
+    },
     best: 'সেরা',
     inSeasonNow: 'এখন মৌসুম',
     reset: 'সব মুছুন',
@@ -433,7 +436,6 @@ export const bn: Messages = {
 
   planner: {
     eyebrow: 'সূচি',
-    dayTrip: '{count} দিন',
     budget: 'বাজেট',
     spent: 'খরচ',
     remaining: 'বাকি',

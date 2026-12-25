@@ -413,3 +413,66 @@ input[type='range'] {
 [popover]:not(:is(:popover-open, .\:popover-open)) {
   display: none;
 }
+
+/* Forced colours (Windows contrast themes): the browser swaps every author colour
+   for the reader's palette but keeps system colours, so pointing the tokens at
+   those keeps selections, switches and chart marks visible. */
+@media (forced-colors: active) {
+  :root {
+    --acme-color-canvas: Canvas;
+    --acme-color-surface: Canvas;
+    --acme-color-surface-hover: Canvas;
+    --acme-color-surface-raised: Canvas;
+    --acme-color-border: GrayText;
+    --acme-color-border-control: CanvasText;
+    --acme-color-border-strong: CanvasText;
+    --acme-color-text: CanvasText;
+    --acme-color-text-muted: CanvasText;
+    --acme-color-text-subtle: CanvasText;
+    --acme-color-primary: CanvasText;
+    --acme-color-primary-hover: CanvasText;
+    --acme-color-primary-active: CanvasText;
+    --acme-color-on-primary: Canvas;
+    --acme-color-selected: Highlight;
+    --acme-color-selected-soft: Canvas;
+    --acme-color-link: LinkText;
+    --acme-color-link-hover: LinkText;
+    --acme-color-focus: Highlight;
+    --acme-color-danger-emphasis: CanvasText;
+    --acme-color-danger-emphasis-hover: CanvasText;
+    --acme-color-data: CanvasText;
+    --acme-color-data-highlight: Highlight;
+  }
+
+  /* The browser paints a Canvas plate behind text, which would hide the Canvas text
+     on these fills. Their tokens are system colours already, so nothing is lost. */
+  .acme-btn--primary,
+  .acme-btn--danger {
+    forced-color-adjust: none;
+    color: Canvas;
+  }
+
+  /* Shadows and washes are dropped, and transparent borders are painted, so the
+     current item gets a real bar and the others an invisible one. */
+  .acme-topbar__link,
+  .acme-tab {
+    border-block-end: 2px solid Canvas;
+  }
+
+  .acme-tabbar__item {
+    border-block-start: 2px solid Canvas;
+  }
+
+  .bar {
+    border: 1px solid CanvasText;
+  }
+
+  .acme-topbar__link[aria-current='page'],
+  .acme-tab[aria-selected='true'] {
+    border-block-end-color: Highlight;
+  }
+
+  .acme-tabbar__item[aria-current='page'] {
+    border-block-start-color: Highlight;
+  }
+}

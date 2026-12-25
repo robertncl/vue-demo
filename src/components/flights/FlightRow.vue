@@ -369,6 +369,11 @@ const summaryLabel = computed(() =>
     padding-inline: var(--acme-space-4);
   }
 
+  /* No time, duration or stop count breaks in two. */
+  .lead {
+    white-space: nowrap;
+  }
+
   .select {
     inline-size: 100%;
   }

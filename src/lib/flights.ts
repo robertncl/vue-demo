@@ -139,9 +139,10 @@ export function routesBetween(from: string, to: string): Route[] {
 
   const visited = new Set([from])
 
-  function walk(at: string, path: Leg[], travelled: number) {
+  /** Collects the itineraries of up to `maxLegs` legs; three-leg ones are by far the most work. */
+  function walk(at: string, path: Leg[], travelled: number, maxLegs: number) {
     // The last leg must land at the destination, so only those legs are worth looking at.
-    const candidates = path.length === 2 ? legsBetween(at, to) : legsFrom(at)
+    const candidates = path.length === maxLegs - 1 ? legsBetween(at, to) : legsFrom(at)
     for (const leg of candidates) {
       if (visited.has(leg.to)) continue
       // Low-cost carriers sell point to point only.
@@ -154,37 +155,46 @@ export function routesBetween(from: string, to: string): Route[] {
       if (!airport(leg.to).hub) continue
       if (next + distanceBetween(leg.to, to) > direct * MAX_DETOUR[2]!) continue
       visited.add(leg.to)
-      walk(leg.to, [...path, leg], next)
+      walk(leg.to, [...path, leg], next, maxLegs)
       visited.delete(leg.to)
     }
   }
-  walk(from, [], 0)
-
   // Keep at most two airline combinations per airport sequence, preferring
   // single-airline itineraries, then cheaper carriers.
   const airlineChanges = (legs: Leg[]) =>
     legs.filter((leg, i) => i > 0 && leg.airline !== legs[i - 1]!.airline).length
   const meanFactor = (legs: Leg[]) =>
     legs.reduce((sum, leg) => sum + findAirline(leg.airline)!.priceFactor, 0) / legs.length
-  const byPath = new Map<string, Leg[][]>()
-  for (const legs of found) {
-    const path = [from, ...legs.map((leg) => leg.to)].join('-')
-    byPath.set(path, [...(byPath.get(path) ?? []), legs])
-  }
-  const distinct = [...byPath.values()].flatMap((group) =>
-    group
-      .sort((a, b) => airlineChanges(a) - airlineChanges(b) || meanFactor(a) - meanFactor(b))
-      .slice(0, 2),
-  )
-
   const length = (legs: Leg[]) => legs.reduce((sum, leg) => sum + leg.distanceKm, 0)
-  distinct.sort((a, b) => a.length - b.length || length(a) - length(b))
-  const nonstop = distinct.filter((legs) => legs.length === 1)
-  const oneStop = distinct.filter((legs) => legs.length === 2).slice(0, 12)
-  const twoStop =
-    nonstop.length + oneStop.length < 6
-      ? distinct.filter((legs) => legs.length === 3).slice(0, 8)
-      : []
+
+  /** The distinct itineraries of exactly `count` legs, shortest first. */
+  function withLegs(count: number): Leg[][] {
+    const byPath = new Map<string, Leg[][]>()
+    for (const legs of found) {
+      if (legs.length !== count) continue
+      const path = legs.map((leg) => leg.to).join('-')
+      const group = byPath.get(path)
+      if (group) group.push(legs)
+      else byPath.set(path, [legs])
+    }
+    return [...byPath.values()]
+      .flatMap((group) =>
+        group
+          .sort((a, b) => airlineChanges(a) - airlineChanges(b) || meanFactor(a) - meanFactor(b))
+          .slice(0, 2),
+      )
+      .sort((a, b) => length(a) - length(b))
+  }
+
+  walk(from, [], 0, 2)
+  const nonstop = withLegs(1)
+  const oneStop = withLegs(2).slice(0, 12)
+  let twoStop: Leg[][] = []
+  if (nonstop.length + oneStop.length < 6) {
+    found.length = 0
+    walk(from, [], 0, 3)
+    twoStop = withLegs(3).slice(0, 8)
+  }
 
   const routes: Route[] = []
   for (const legs of [...nonstop, ...oneStop, ...twoStop]) {

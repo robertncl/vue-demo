@@ -10,7 +10,7 @@ import SeasonBadge from '@/components/common/SeasonBadge.vue'
 
 const store = useDestinationsStore()
 const travel = useTravelStore()
-const { t, money, month, region, date } = useI18n()
+const { t, plural, money, month, region, date } = useI18n()
 
 const pick = computed(() => store.topPick)
 const monthName = computed(() => month(store.currentMonth))
@@ -95,7 +95,7 @@ const planRoute = computed(() => ({
               <p class="small muted num">
                 {{ date(travel.nextTrip.startDate, 'day') }} –
                 {{ date(travel.nextTrip.endDate, 'day') }} ·
-                {{ t('common.dayCount', { count: travel.durationOf(travel.nextTrip) }) }} ·
+                {{ plural('common.dayCount', travel.durationOf(travel.nextTrip)) }} ·
                 {{ money(travel.nextTrip.budget) }}
               </p>
               <RouterLink

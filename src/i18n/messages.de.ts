@@ -24,7 +24,10 @@ export const de: Messages = {
 
   common: {
     aDay: ' pro Tag',
-    dayCount: '{count} Tage',
+    dayCount: {
+      one: '{count} Tag',
+      other: '{count} Tage',
+    },
     best: 'Am besten',
     inSeasonNow: 'Gerade Saison',
     reset: 'Alles löschen',
@@ -471,7 +474,6 @@ export const de: Messages = {
 
   planner: {
     eyebrow: 'Reiseplan',
-    dayTrip: '{count} Tage',
     budget: 'Budget',
     spent: 'Ausgegeben',
     remaining: 'Verbleibend',

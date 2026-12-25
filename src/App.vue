@@ -1,8 +1,10 @@
 <script setup lang="ts">
-import { RouterView } from 'vue-router'
+import { RouterView, useRoute } from 'vue-router'
 import AppHeader from '@/components/layout/AppHeader.vue'
 import AppFooter from '@/components/layout/AppFooter.vue'
 import AppTabBar from '@/components/layout/AppTabBar.vue'
+
+const route = useRoute()
 </script>
 
 <template>
@@ -14,7 +16,9 @@ import AppTabBar from '@/components/layout/AppTabBar.vue'
     </Transition>
   </RouterView>
 
-  <AppFooter />
+  <!-- On a first load the page is still downloading: without it the footer would sit
+       under the header, then jump down the screen when the page arrives. -->
+  <AppFooter v-if="route.matched.length" />
   <AppTabBar />
 </template>
 

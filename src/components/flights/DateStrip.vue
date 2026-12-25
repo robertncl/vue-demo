@@ -129,6 +129,13 @@ watch(() => props.search.depart, centreCurrent, { flush: 'post' })
   box-shadow: inset 0 -2px 0 var(--acme-color-selected);
 }
 
+/* Forced colours drop the shadow and the wash. */
+@media (forced-colors: active) {
+  .day.current {
+    border-block-end: 2px solid Highlight;
+  }
+}
+
 .amount {
   font-size: var(--acme-text-sm);
   font-weight: 600;

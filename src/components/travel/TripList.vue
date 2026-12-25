@@ -103,4 +103,11 @@ function spend(trip: Trip) {
 .active .acme-list__row:dir(rtl) {
   box-shadow: inset -2px 0 0 var(--acme-color-selected);
 }
+
+/* Forced colours drop the shadow and the wash. */
+@media (forced-colors: active) {
+  .active .acme-list__row {
+    border-inline-start: 3px solid Highlight;
+  }
+}
 </style>

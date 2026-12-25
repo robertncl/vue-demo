@@ -29,7 +29,12 @@ export const ru: Messages = {
 
   common: {
     aDay: ' в день',
-    dayCount: 'Дней: {count}',
+    dayCount: {
+      one: '{count} день',
+      few: '{count} дня',
+      many: '{count} дней',
+      other: '{count} дня',
+    },
     best: 'Лучшее',
     inSeasonNow: 'Сейчас сезон',
     reset: 'Сбросить всё',
@@ -493,7 +498,6 @@ export const ru: Messages = {
 
   planner: {
     eyebrow: 'Маршрут',
-    dayTrip: 'Дней: {count}',
     budget: 'Бюджет',
     spent: 'Потрачено',
     remaining: 'Осталось',
