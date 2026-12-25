@@ -24,6 +24,7 @@ export const bn: Messages = {
     language: 'ভাষা',
     currency: 'মুদ্রা',
     rateNote: 'নির্দিষ্ট রেফারেন্স হারে USD থেকে রূপান্তরিত।',
+    label: 'ভাষা ও মুদ্রা',
   },
 
   common: {
@@ -33,7 +34,6 @@ export const bn: Messages = {
       other: '{count} দিন',
     },
     best: 'সেরা',
-    now: 'এখন',
     inSeasonNow: 'এখন মৌসুম',
     reset: 'সব মুছুন',
     remove: 'সরান',
@@ -41,7 +41,6 @@ export const bn: Messages = {
     actions: 'কাজ',
     close: 'বন্ধ করুন',
     cancel: 'বাতিল করুন',
-    range: '{from} → {to}',
   },
 
   media: {
@@ -49,7 +48,6 @@ export const bn: Messages = {
   },
 
   home: {
-    eyebrow: 'ফ্লাইট',
     title: 'আপনার ফ্লাইট খুঁজুন',
     lede: 'বিভিন্ন তারিখের ভাড়া তুলনা করুন, আজকের দাম ভালো কি না দেখুন, আর দাম না কমা পর্যন্ত একটি রুট ট্র্যাক করুন।',
     dealsTitle: '{city} থেকে সস্তা ফ্লাইট',
@@ -127,7 +125,6 @@ export const bn: Messages = {
     emissionsTypical: 'সাধারণ নির্গমন',
     rowLabel:
       '{airline}। {from} থেকে {departs}-এ ছাড়ে, {to}-তে {arrives}-এ পৌঁছায়। {duration}, {stops}। {price} {note}।',
-    travelTime: 'ভ্রমণের সময়: {duration}',
     layover: '{duration} বিরতি · {city} ({code})',
     overnight: 'রাতভর',
     legroom: 'পায়ের জায়গা {inches} ইঞ্চি',
@@ -137,7 +134,6 @@ export const bn: Messages = {
     select: 'ফ্লাইট বেছে নিন',
     trackPrices: 'ভাড়া ট্র্যাক করুন',
     trackingOn: 'আপনি এই সার্চটি ট্র্যাক করছেন।',
-    trackingOff: 'সবচেয়ে কম ভাড়া কীভাবে বদলায় দেখুন।',
     seeTracked: 'ট্র্যাক করা ফ্লাইট দেখুন',
     stepsLabel: 'বুকিংয়ের ধাপ',
     stepDepart: 'যাওয়ার ফ্লাইট',
@@ -174,6 +170,8 @@ export const bn: Messages = {
     noReturnBody: '{date} তারিখে কোনো ফেরার ফ্লাইট নেই। অন্য একটি ফেরার তারিখ চেষ্টা করুন।',
     startTitle: 'কোথায় যাবেন?',
     startBody: 'ফ্লাইট দেখতে যাত্রাস্থল, গন্তব্য ও তারিখ বেছে নিন।',
+    changeSearch: 'সার্চ বদলান',
+    filterSort: 'ফিল্টার ও সাজানো',
   },
 
   filters: {
@@ -210,6 +208,7 @@ export const bn: Messages = {
     departAxis: 'যাওয়া ↓',
     returnAxis: 'ফেরা →',
     gridCell: '{depart} যাওয়া, {ret} ফেরা: {price}',
+    sameLength: 'প্রতিটি দামে ভ্রমণের মেয়াদ একই থাকে।',
   },
 
   graph: {
@@ -221,10 +220,11 @@ export const bn: Messages = {
     departure: 'যাওয়ার তারিখ',
     cheapest: 'সবচেয়ে সস্তা',
     lowestLabel: 'সবচেয়ে কম {price}',
+    miniTitle: 'যাত্রার তারিখ অনুযায়ী সবচেয়ে কম ভাড়া',
+    lowestOn: 'সর্বনিম্ন {price}, যাত্রা {date}।',
   },
 
   insights: {
-    eyebrow: 'ভাড়ার বিশ্লেষণ',
     title_low: 'এখন ভাড়া কম',
     title_typical: 'এখন ভাড়া স্বাভাবিক',
     title_high: 'এখন ভাড়া বেশি',
@@ -236,6 +236,8 @@ export const bn: Messages = {
     typical: 'স্বাভাবিক',
     high: 'বেশি',
     meterLabel: 'বর্তমান ভাড়া {current}; স্বাভাবিক সীমা {low} থেকে {high}',
+    cheaperDay: '{date} রওনা দিলে ভাড়া {price}, অর্থাৎ {amount} কম।',
+    switchTo: '{date} বেছে নিন',
   },
 
   booking: {
@@ -256,10 +258,10 @@ export const bn: Messages = {
     missingTitle: 'সেই ফ্লাইটটি আর পাওয়া যাচ্ছে না',
     missingBody: 'লিংক তৈরির পর সময়সূচি বদলে থাকতে পারে। সর্বশেষ ফ্লাইটের জন্য আবার খুঁজুন।',
     searchAgain: 'আবার খুঁজুন',
+    discount: 'রাউন্ড ট্রিপ ছাড়',
   },
 
   explore: {
-    eyebrow: 'ঘুরে দেখুন',
     title: '{city} থেকে কোথায় যেতে পারেন?',
     subtitle: 'গাইডসহ প্রতিটি গন্তব্য, আপনার বেছে নেওয়া মাসের সবচেয়ে সস্তা রাউন্ড-ট্রিপ ভাড়াসহ।',
     controlsLabel: 'ঘুরে দেখার বিকল্প',
@@ -269,10 +271,12 @@ export const bn: Messages = {
     length_week: '১ সপ্তাহ',
     length_fortnight: '২ সপ্তাহ',
     nonstopOnly: 'শুধু ননস্টপ',
-    count: { one: '{count}টি গন্তব্য।', other: '{count}টি গন্তব্য।' },
+    count: { one: '{count}টি গন্তব্য', other: '{count}টি গন্তব্য' },
     priceNote: 'ইকোনমি, একজন প্রাপ্তবয়স্ক, সবচেয়ে সস্তা তারিখ আগে।',
     emptyTitle: 'কিছুই মেলেনি',
     emptyBody: 'অন্য মাস বা অঞ্চল চেষ্টা করুন, অথবা স্টপসহ ফ্লাইট রাখুন।',
+    colDates: 'তারিখ',
+    colFlight: 'ফ্লাইট',
   },
 
   deals: {
@@ -282,7 +286,6 @@ export const bn: Messages = {
   },
 
   tracked: {
-    eyebrow: 'ভাড়া ট্র্যাকিং',
     title: 'ট্র্যাক করা ফ্লাইট',
     subtitle: 'আপনার অনুসরণ করা সার্চ, আজকের সবচেয়ে কম ভাড়া ও গত ৩০ দিনের পরিবর্তনসহ।',
     now: 'এখন সবচেয়ে সস্তা',
@@ -313,7 +316,6 @@ export const bn: Messages = {
   },
 
   destinations: {
-    eyebrow: 'তালিকা',
     title: 'গন্তব্য',
     resultCount: '{total}টির মধ্যে {count}টি গন্তব্য',
     sortNote: 'দৈনিক বাজেট অনুযায়ী সাজানো, সবচেয়ে সস্তা আগে।',
@@ -389,7 +391,6 @@ export const bn: Messages = {
   },
 
   wishlist: {
-    eyebrow: 'পছন্দের তালিকা',
     title: 'সংরক্ষিত গন্তব্য',
     subtitle: 'ভাড়া ও মৌসুমে পাশাপাশি। ভ্রমণে পরিণত না করা পর্যন্ত এই ব্রাউজারে থাকে।',
     startTrip: 'ভ্রমণ শুরু করুন',
@@ -399,7 +400,6 @@ export const bn: Messages = {
   },
 
   trips: {
-    eyebrow: 'পরিকল্পনাকারী',
     title: 'ভ্রমণ',
     subtitle:
       'প্রথমে তারিখ ও বাজেট, তারপর দিনগুলো। পরিকল্পনা যোগ করলে খরচ যোগ হতে থাকে; সবকিছু এই ব্রাউজারে সংরক্ষিত থাকে।',
@@ -411,7 +411,7 @@ export const bn: Messages = {
     budget: 'বাজেট ({currency})',
     addTrip: 'ভ্রমণ যোগ করুন',
     yourTrips: 'আপনার ভ্রমণ',
-    noTrips: 'এখনও কোনো ভ্রমণ নেই। উপরে একটি যোগ করুন, বা ফ্লাইট বুক করে আপনার ভ্রমণে যোগ করুন।',
+    noTrips: 'এখনও কোনো ভ্রমণ নেই। নিচে একটি যোগ করুন, বা ফ্লাইট বুক করে আপনার ভ্রমণে যোগ করুন।',
     tripMeta: '{count}টি কার্যকলাপ · {budget}-এর মধ্যে {spent}',
     removeTrip: '{name}-এর ভ্রমণ মুছুন',
     deleteWarning: 'এতে ভ্রমণ, এর কার্যকলাপ ও বাজেট মুছে যাবে। এটি আর ফেরানো যাবে না।',
@@ -451,10 +451,10 @@ export const bn: Messages = {
     empty: 'এখনও কিছু পরিকল্পিত নয়। উপরে প্রথমটি যোগ করুন।',
     dayLabel: 'দিন {n}',
     removeActivity: '{name} সরান',
+    used: 'বাজেটের {percent}% পরিকল্পনা করা হয়েছে।',
   },
 
   about: {
-    eyebrow: 'পরিচিতি',
     title: 'Wanderlog সম্পর্কে',
     lede: 'ফ্লাইট সার্চ ও ভ্রমণ পরিকল্পনাকারী: বিভিন্ন তারিখের ভাড়া তুলনা করুন, পছন্দের রুট ট্র্যাক করুন, তারপর একটি ফ্লাইটকে তারিখ, বাজেট ও গাইডসহ ভ্রমণে পরিণত করুন।',
     whatTitle: 'এটি কী করে',
@@ -467,17 +467,14 @@ export const bn: Messages = {
     trackedLabel: 'ট্র্যাকিং',
     trackedBody: 'একটি সার্চ অনুসরণ করুন এবং গত ৩০ দিনে তার সবচেয়ে কম ভাড়া দেখুন।',
     exploreLabel: 'ঘুরে দেখুন',
-    exploreBody:
-      'প্রতিটি গন্তব্যের ভাড়া আপনার বিমানবন্দর থেকে, সপ্তাহান্ত, এক বা দুই সপ্তাহের জন্য।',
+    exploreBody: 'প্রতিটি গন্তব্যের ভাড়া আপনার বিমানবন্দর থেকে, সপ্তাহান্ত, এক বা দুই সপ্তাহের জন্য।',
     languagesLabel: 'ভাষা',
     languagesBody:
       'বারোটি ভাষা, যার মধ্যে ডান থেকে বাঁয়ে লেখা আরবি ও উর্দু রয়েছে। তারিখ, সময়, সময়কাল, সংখ্যা ও বহুবচন প্রতিটি ভাষার নিজস্ব নিয়ম মেনে চলে।',
     catalogLabel: 'গাইড',
-    catalogBody:
-      'বারোটি গন্তব্যের বিস্তারিত গাইড, অঞ্চল, মেজাজ ও দৈনিক বাজেট অনুযায়ী ফিল্টারযোগ্য।',
+    catalogBody: 'বারোটি গন্তব্যের বিস্তারিত গাইড, অঞ্চল, মেজাজ ও দৈনিক বাজেট অনুযায়ী ফিল্টারযোগ্য।',
     thisMonthLabel: 'এই মাস',
-    thisMonthBody:
-      'প্রথমে মৌসুম, তারপর মূল্য অনুযায়ী বাছাই করা সেরা পছন্দ, সঙ্গে আরও তিনটি বিকল্প।',
+    thisMonthBody: 'প্রথমে মৌসুম, তারপর মূল্য অনুযায়ী বাছাই করা সেরা পছন্দ, সঙ্গে আরও তিনটি বিকল্প।',
     shortlistLabel: 'পছন্দের তালিকা',
     shortlistBody: 'সংরক্ষিত গন্তব্য ভাড়া ও মৌসুমে পাশাপাশি তুলনা।',
     plannerLabel: 'পরিকল্পনাকারী',
@@ -488,8 +485,7 @@ export const bn: Messages = {
     built1: 'script setup এবং টাইপ করা props ও emits সহ Vue 3।',
     built2: 'তালিকা, ফ্লাইট, ভ্রমণ ও আপনার পছন্দের জন্য Pinia setup stores।',
     built3: 'লেজি-লোড রুটসহ Vue Router; ফ্লাইট সার্চ URL-এ থাকে, তাই শেয়ার করা যায়।',
-    built4:
-      'Intl দিয়ে সংখ্যা, তারিখ, সময়কাল ও বহুবচন ফরম্যাট করা ছোট, নির্ভরতাহীন একটি i18n স্তর।',
+    built4: 'Intl দিয়ে সংখ্যা, তারিখ, সময়কাল ও বহুবচন ফরম্যাট করা ছোট, নির্ভরতাহীন একটি i18n স্তর।',
     built5: 'ACME ডিজাইন সিস্টেমের টোকেন ও কম্পোনেন্ট ক্লাস।',
     built6: 'পিকার, ফিল্টার ও তারিখের টুলের জন্য নেটিভ popover ও dialog।',
     dataTitle: 'আপনার ডেটা',

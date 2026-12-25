@@ -26,6 +26,7 @@ export const ur: Messages = {
     language: 'زبان',
     currency: 'کرنسی',
     rateNote: 'مقررہ حوالہ جاتی شرحوں پر USD سے تبدیل شدہ۔',
+    label: 'زبان اور کرنسی',
   },
 
   common: {
@@ -35,7 +36,6 @@ export const ur: Messages = {
       other: '{count} دن',
     },
     best: 'بہترین',
-    now: 'ابھی',
     inSeasonNow: 'ابھی موسم ہے',
     reset: 'سب صاف کریں',
     remove: 'ہٹائیں',
@@ -43,7 +43,6 @@ export const ur: Messages = {
     actions: 'کارروائیاں',
     close: 'بند کریں',
     cancel: 'منسوخ کریں',
-    range: '{from} ← {to}',
   },
 
   media: {
@@ -51,7 +50,6 @@ export const ur: Messages = {
   },
 
   home: {
-    eyebrow: 'پروازیں',
     title: 'اپنی پرواز تلاش کریں',
     lede: 'مختلف تاریخوں کے کرایوں کا موازنہ کریں، دیکھیں کہ آج کی قیمت اچھی ہے یا نہیں، اور کسی روٹ پر نظر رکھیں جب تک قیمت کم نہ ہو۔',
     dealsTitle: '{city} سے سستی پروازیں',
@@ -131,7 +129,6 @@ export const ur: Messages = {
     emissionsTypical: 'عام اخراج',
     rowLabel:
       '{airline}۔ {from} سے {departs} پر روانگی، {to} میں {arrives} پر آمد۔ {duration}، {stops}۔ {price} {note}۔',
-    travelTime: 'سفر کا وقت: {duration}',
     layover: '{duration} کا وقفہ · {city} ({code})',
     overnight: 'رات بھر',
     legroom: 'ٹانگوں کی جگہ {inches} انچ',
@@ -141,7 +138,6 @@ export const ur: Messages = {
     select: 'پرواز منتخب کریں',
     trackPrices: 'قیمتوں پر نظر رکھیں',
     trackingOn: 'آپ اس تلاش پر نظر رکھ رہے ہیں۔',
-    trackingOff: 'دیکھیں کہ سب سے کم کرایہ کیسے بدلتا ہے۔',
     seeTracked: 'زیرِ نگرانی پروازیں دیکھیں',
     stepsLabel: 'بکنگ کے مراحل',
     stepDepart: 'روانگی کی پرواز',
@@ -179,6 +175,8 @@ export const ur: Messages = {
     noReturnBody: '{date} کو واپسی کی کوئی پرواز نہیں۔ واپسی کی کوئی اور تاریخ آزمائیں۔',
     startTitle: 'کہاں جانا ہے؟',
     startBody: 'پروازیں دیکھنے کے لیے روانگی، منزل اور تاریخیں منتخب کریں۔',
+    changeSearch: 'تلاش تبدیل کریں',
+    filterSort: 'فلٹر اور ترتیب',
   },
 
   filters: {
@@ -215,6 +213,7 @@ export const ur: Messages = {
     departAxis: 'روانگی ↓',
     returnAxis: 'واپسی ←',
     gridCell: 'روانگی {depart}، واپسی {ret}: {price}',
+    sameLength: 'ہر قیمت میں سفر کا دورانیہ یکساں رہتا ہے۔',
   },
 
   graph: {
@@ -226,10 +225,11 @@ export const ur: Messages = {
     departure: 'روانگی',
     cheapest: 'سب سے سستا',
     lowestLabel: 'سب سے کم {price}',
+    miniTitle: 'روانگی کی تاریخ کے لحاظ سے سستا ترین کرایہ',
+    lowestOn: 'سب سے کم {price} ہے، روانگی {date}۔',
   },
 
   insights: {
-    eyebrow: 'قیمتوں کا جائزہ',
     title_low: 'اس وقت قیمتیں کم ہیں',
     title_typical: 'اس وقت قیمتیں معمول کے مطابق ہیں',
     title_high: 'اس وقت قیمتیں زیادہ ہیں',
@@ -241,6 +241,8 @@ export const ur: Messages = {
     typical: 'معمول',
     high: 'زیادہ',
     meterLabel: 'موجودہ قیمت {current}؛ معمول کی حد {low} سے {high}',
+    cheaperDay: '{date} کو روانہ ہوں اور {price} ادا کریں۔ یہ {amount} کم ہے۔',
+    switchTo: '{date} منتخب کریں',
   },
 
   booking: {
@@ -261,10 +263,10 @@ export const ur: Messages = {
     missingTitle: 'وہ پرواز اب دستیاب نہیں',
     missingBody: 'لنک بننے کے بعد شیڈول بدل گیا ہو گا۔ تازہ ترین پروازوں کے لیے دوبارہ تلاش کریں۔',
     searchAgain: 'دوبارہ تلاش کریں',
+    discount: 'آنے جانے کی رعایت',
   },
 
   explore: {
-    eyebrow: 'دریافت کریں',
     title: '{city} سے آپ کہاں جا سکتے ہیں؟',
     subtitle: 'گائیڈ والی ہر منزل، آپ کے منتخب کردہ مہینے کے سب سے سستے ریٹرن کرایے کے ساتھ۔',
     controlsLabel: 'دریافت کے اختیارات',
@@ -274,10 +276,12 @@ export const ur: Messages = {
     length_week: '1 ہفتہ',
     length_fortnight: '2 ہفتے',
     nonstopOnly: 'صرف نان اسٹاپ',
-    count: { one: '{count} منزل۔', other: '{count} منزلیں۔' },
+    count: { one: '{count} منزل', other: '{count} منزلیں' },
     priceNote: 'اکانومی، ایک بالغ، سب سے سستی تاریخیں پہلے۔',
     emptyTitle: 'کچھ نہیں ملا',
     emptyBody: 'کوئی اور مہینہ یا علاقہ آزمائیں، یا اسٹاپ والی پروازیں بھی شامل کریں۔',
+    colDates: 'تاریخیں',
+    colFlight: 'پرواز',
   },
 
   deals: {
@@ -287,7 +291,6 @@ export const ur: Messages = {
   },
 
   tracked: {
-    eyebrow: 'قیمتوں کی نگرانی',
     title: 'زیرِ نگرانی پروازیں',
     subtitle: 'آپ کی فالو کی گئی تلاشیں، آج کے سب سے کم کرایے اور پچھلے 30 دنوں کی تبدیلی کے ساتھ۔',
     now: 'ابھی سب سے سستا',
@@ -320,7 +323,6 @@ export const ur: Messages = {
   },
 
   destinations: {
-    eyebrow: 'فہرست',
     title: 'منزلیں',
     resultCount: '{total} میں سے {count} منزلیں',
     sortNote: 'روزانہ بجٹ کے لحاظ سے، سب سے سستی پہلے۔',
@@ -396,7 +398,6 @@ export const ur: Messages = {
   },
 
   wishlist: {
-    eyebrow: 'پسندیدہ فہرست',
     title: 'محفوظ منزلیں',
     subtitle:
       'قیمت اور موسم کے لحاظ سے آمنے سامنے۔ جب تک آپ کسی کو سفر میں نہ بدلیں، یہ اسی براؤزر میں رہتی ہیں۔',
@@ -407,7 +408,6 @@ export const ur: Messages = {
   },
 
   trips: {
-    eyebrow: 'منصوبہ ساز',
     title: 'سفر',
     subtitle:
       'پہلے تاریخیں اور بجٹ، پھر دن۔ منصوبے شامل کرتے ہی اخراجات جمع ہوتے جاتے ہیں؛ سب کچھ اسی براؤزر میں محفوظ رہتا ہے۔',
@@ -420,7 +420,7 @@ export const ur: Messages = {
     addTrip: 'سفر شامل کریں',
     yourTrips: 'آپ کے سفر',
     noTrips:
-      'ابھی کوئی سفر نہیں۔ اوپر ایک شامل کریں، یا پرواز بک کر کے اسے اپنے سفروں میں شامل کریں۔',
+      'ابھی کوئی سفر نہیں۔ نیچے ایک شامل کریں، یا پرواز بک کر کے اسے اپنے سفروں میں شامل کریں۔',
     tripMeta: '{count} سرگرمیاں · {budget} میں سے {spent}',
     removeTrip: '{name} کا سفر حذف کریں',
     deleteWarning: 'اس سے سفر، اس کی سرگرمیاں اور بجٹ حذف ہو جائیں گے۔ اسے واپس نہیں کیا جا سکتا۔',
@@ -457,10 +457,10 @@ export const ur: Messages = {
     empty: 'ابھی کچھ طے نہیں۔ اوپر پہلی چیز شامل کریں۔',
     dayLabel: 'دن {n}',
     removeActivity: '{name} ہٹائیں',
+    used: 'بجٹ کا {percent}% طے ہو چکا ہے۔',
   },
 
   about: {
-    eyebrow: 'تعارف',
     title: 'Wanderlog کے بارے میں',
     lede: 'پروازوں کی تلاش اور سفر کا منصوبہ ساز: مختلف تاریخوں کے کرایوں کا موازنہ کریں، اپنے پسندیدہ روٹس پر نظر رکھیں، پھر کسی پرواز کو تاریخوں، بجٹ اور گائیڈ والے سفر میں بدلیں۔',
     whatTitle: 'یہ کیا کرتا ہے',

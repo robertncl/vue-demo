@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { nextTick, ref, useId } from 'vue'
+import AppIcon from '@/components/common/AppIcon.vue'
 import { useI18n } from '@/i18n'
 
 /**
@@ -10,7 +11,7 @@ import { useI18n } from '@/i18n'
 withDefaults(
   defineProps<{
     title: string
-    /** `sm` (28rem) for confirmations; `md` (820px) for pickers and charts. */
+    /** `sm` confirms (a bottom sheet on phones); `md` (820px) holds pickers and charts. */
     size?: 'sm' | 'md'
   }>(),
   { size: 'md' },
@@ -57,71 +58,53 @@ defineExpose({ open, close })
 <template>
   <dialog
     ref="dialog"
-    class="modal"
-    :class="size"
+    :class="size === 'sm' ? 'acme-sheet' : 'acme-modal wide'"
     :aria-labelledby="titleId"
     @close="onClosed"
     @click="onClick"
   >
-    <div v-if="isOpen" class="frame">
-      <header class="head">
-        <h2 :id="titleId">{{ title }}</h2>
-        <button
-          class="mod-btn mod-btn--ghost mod-btn--sm close"
-          type="button"
-          :aria-label="t('common.close')"
-          @click="close"
-        >
-          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
-            <path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.5" />
-          </svg>
-        </button>
-      </header>
-      <slot :close="close" />
-    </div>
+    <template v-if="isOpen">
+      <template v-if="size === 'sm'">
+        <div class="acme-sheet__handle" aria-hidden="true"></div>
+        <h2 :id="titleId" class="acme-sheet__title">{{ title }}</h2>
+        <div class="acme-sheet__body"><slot :close="close" /></div>
+        <div class="acme-sheet__footer"><slot name="footer" :close="close" /></div>
+      </template>
+      <template v-else>
+        <header class="acme-modal__header">
+          <h2 :id="titleId" class="acme-modal__title">{{ title }}</h2>
+          <button
+            class="acme-btn acme-btn--ghost acme-btn--icon acme-btn--sm close"
+            type="button"
+            :aria-label="t('common.close')"
+            @click="close"
+          >
+            <AppIcon name="close" :size="16" />
+          </button>
+        </header>
+        <div class="content"><slot :close="close" /></div>
+      </template>
+    </template>
   </dialog>
 </template>
 
 <style scoped>
-.modal {
-  inline-size: min(820px, calc(100vw - 32px));
-  max-block-size: calc(100vh - 32px);
-  padding: 0;
-  border: 1px solid var(--mod-rule);
-  border-radius: var(--mod-radius-none);
-  background: var(--mod-paper);
-  color: var(--mod-ink);
-  box-shadow: none;
+/* ACME's modal is 28rem; the date grid and the price graph need the room. */
+.wide {
+  inline-size: min(820px, calc(100vw - 2 * var(--acme-space-4)));
 }
 
-.modal.sm {
-  inline-size: min(28rem, calc(100vw - 32px));
+.content {
+  padding: var(--acme-space-4) var(--acme-space-6) var(--acme-space-6);
 }
 
-.modal.sm .head h2 {
-  font-size: var(--mod-size-heading-3);
-}
+@media (max-width: 639.98px) {
+  .acme-modal__header {
+    padding-inline: var(--acme-space-4);
+  }
 
-.modal::backdrop {
-  background: var(--mod-scrim);
-}
-
-.frame {
-  display: flex;
-  flex-direction: column;
-  gap: var(--mod-space-3);
-  padding: var(--mod-space-4);
-}
-
-.head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--mod-space-3);
-}
-
-.head h2 {
-  margin: 0;
-  font-size: var(--mod-size-heading-2);
+  .content {
+    padding: var(--acme-space-4);
+  }
 }
 </style>

@@ -29,6 +29,7 @@ export const ar: Messages = {
     language: 'اللغة',
     currency: 'العملة',
     rateNote: 'محوّلة من الدولار الأمريكي بأسعار مرجعية ثابتة.',
+    label: 'اللغة والعملة',
   },
 
   common: {
@@ -42,7 +43,6 @@ export const ar: Messages = {
       other: '{count} يوم',
     },
     best: 'الأفضل',
-    now: 'الآن',
     inSeasonNow: 'في موسمها الآن',
     reset: 'مسح الكل',
     remove: 'إزالة',
@@ -50,7 +50,6 @@ export const ar: Messages = {
     actions: 'إجراءات',
     close: 'إغلاق',
     cancel: 'إلغاء',
-    range: '{from} ← {to}',
   },
 
   media: {
@@ -58,7 +57,6 @@ export const ar: Messages = {
   },
 
   home: {
-    eyebrow: 'الرحلات الجوية',
     title: 'اعثر على رحلتك',
     lede: 'قارن الأسعار بين التواريخ، واعرف إن كان سعر اليوم جيدًا، وتابع المسار حتى ينخفض سعره.',
     dealsTitle: 'رحلات رخيصة من {city}',
@@ -150,7 +148,6 @@ export const ar: Messages = {
     emissionsTypical: 'انبعاثات معتادة',
     rowLabel:
       '{airline}. تغادر {from} الساعة {departs} وتصل {to} الساعة {arrives}. {duration}، {stops}. {price} {note}.',
-    travelTime: 'مدة الرحلة: {duration}',
     layover: 'توقف لمدة {duration} · {city} ({code})',
     overnight: 'خلال الليل',
     legroom: 'مساحة الأرجل {inches} بوصة',
@@ -160,7 +157,6 @@ export const ar: Messages = {
     select: 'اختر الرحلة',
     trackPrices: 'تابِع الأسعار',
     trackingOn: 'أنت تتابع هذا البحث.',
-    trackingOff: 'شاهد كيف يتغير أرخص سعر.',
     seeTracked: 'عرض الرحلات المتابَعة',
     stepsLabel: 'خطوات الحجز',
     stepDepart: 'رحلة الذهاب',
@@ -219,6 +215,8 @@ export const ar: Messages = {
     noReturnBody: 'لا توجد رحلات عودة في {date}. جرّب تاريخ عودة آخر.',
     startTitle: 'إلى أين؟',
     startBody: 'اختر نقطة الانطلاق والوجهة والتواريخ لعرض الرحلات.',
+    changeSearch: 'تغيير البحث',
+    filterSort: 'تصفية وترتيب',
   },
 
   filters: {
@@ -262,6 +260,7 @@ export const ar: Messages = {
     departAxis: 'الذهاب ↓',
     returnAxis: 'العودة ←',
     gridCell: 'الذهاب {depart}، العودة {ret}: {price}',
+    sameLength: 'كل سعر يحافظ على مدة الرحلة نفسها.',
   },
 
   graph: {
@@ -273,10 +272,11 @@ export const ar: Messages = {
     departure: 'المغادرة',
     cheapest: 'الأرخص',
     lowestLabel: 'الأقل {price}',
+    miniTitle: 'أرخص سعر حسب تاريخ المغادرة',
+    lowestOn: 'الأدنى هو {price}، المغادرة {date}.',
   },
 
   insights: {
-    eyebrow: 'تحليل الأسعار',
     title_low: 'الأسعار منخفضة حاليًا',
     title_typical: 'الأسعار معتادة حاليًا',
     title_high: 'الأسعار مرتفعة حاليًا',
@@ -288,6 +288,8 @@ export const ar: Messages = {
     typical: 'معتاد',
     high: 'مرتفع',
     meterLabel: 'السعر الحالي {current}؛ النطاق المعتاد من {low} إلى {high}',
+    cheaperDay: 'غادر في {date} وادفع {price}، أي أقل بمقدار {amount}.',
+    switchTo: 'التبديل إلى {date}',
   },
 
   booking: {
@@ -329,10 +331,10 @@ export const ar: Messages = {
     missingTitle: 'هذه الرحلة لم تعد متاحة',
     missingBody: 'ربما تغيّر الجدول منذ إنشاء الرابط. ابحث مجددًا عن أحدث الرحلات.',
     searchAgain: 'ابحث مجددًا',
+    discount: 'خصم الذهاب والعودة',
   },
 
   explore: {
-    eyebrow: 'استكشف',
     title: 'إلى أين يمكنك السفر من {city}؟',
     subtitle: 'كل وجهة لها دليل، مع أرخص سعر ذهاب وعودة في الشهر الذي تختاره.',
     controlsLabel: 'خيارات الاستكشاف',
@@ -343,16 +345,18 @@ export const ar: Messages = {
     length_fortnight: 'أسبوعان',
     nonstopOnly: 'المباشرة فقط',
     count: {
-      zero: '{count} وجهة.',
-      one: 'وجهة واحدة.',
-      two: 'وجهتان.',
-      few: '{count} وجهات.',
-      many: '{count} وجهة.',
-      other: '{count} وجهة.',
+      zero: '{count} وجهة',
+      one: 'وجهة واحدة',
+      two: 'وجهتان',
+      few: '{count} وجهات',
+      many: '{count} وجهة',
+      other: '{count} وجهة',
     },
     priceNote: 'الدرجة السياحية، بالغ واحد، الأرخص أولًا.',
     emptyTitle: 'لا توجد نتائج',
     emptyBody: 'جرّب شهرًا أو منطقة أخرى، أو اسمح بالرحلات ذات التوقفات.',
+    colDates: 'التواريخ',
+    colFlight: 'الرحلة',
   },
 
   deals: {
@@ -362,7 +366,6 @@ export const ar: Messages = {
   },
 
   tracked: {
-    eyebrow: 'متابعة الأسعار',
     title: 'الرحلات المتابَعة',
     subtitle: 'عمليات البحث التي تتابعها، مع أرخص سعر اليوم وتغيّره خلال آخر 30 يومًا.',
     now: 'الأرخص الآن',
@@ -393,7 +396,6 @@ export const ar: Messages = {
   },
 
   destinations: {
-    eyebrow: 'الدليل',
     title: 'الوجهات',
     resultCount: '{count} من {total} وجهة',
     sortNote: 'مرتبة حسب الميزانية اليومية، الأرخص أولًا.',
@@ -469,7 +471,6 @@ export const ar: Messages = {
   },
 
   wishlist: {
-    eyebrow: 'القائمة المختصرة',
     title: 'الوجهات المحفوظة',
     subtitle: 'جنبًا إلى جنب، حسب السعر والموسم. تبقى في هذا المتصفح حتى تحوّل إحداها إلى رحلة.',
     startTrip: 'ابدأ رحلة',
@@ -479,7 +480,6 @@ export const ar: Messages = {
   },
 
   trips: {
-    eyebrow: 'المخطِّط',
     title: 'الرحلات',
     subtitle:
       'التواريخ والميزانية أولًا، ثم الأيام. تتراكم التكاليف كلما أضفت خططًا؛ ويُحفظ كل شيء في هذا المتصفح.',
@@ -491,7 +491,7 @@ export const ar: Messages = {
     budget: 'الميزانية ({currency})',
     addTrip: 'أضِف رحلة',
     yourTrips: 'رحلاتك',
-    noTrips: 'لا توجد رحلات بعد. أضِف واحدة أعلاه، أو احجز رحلة جوية وأضِفها إلى رحلاتك.',
+    noTrips: 'لا توجد رحلات بعد. أضِف واحدة أدناه، أو احجز رحلة جوية وأضِفها إلى رحلاتك.',
     tripMeta: '{count} نشاط · {spent} من {budget}',
     removeTrip: 'احذف الرحلة إلى {name}',
     deleteWarning: 'سيؤدي هذا إلى حذف الرحلة وأنشطتها وميزانيتها. لا يمكن التراجع عن ذلك.',
@@ -535,10 +535,10 @@ export const ar: Messages = {
     empty: 'لا توجد خطط بعد. أضِف أول نشاط أعلاه.',
     dayLabel: 'اليوم {n}',
     removeActivity: 'إزالة {name}',
+    used: 'تم تخطيط {percent}% من الميزانية.',
   },
 
   about: {
-    eyebrow: 'حول',
     title: 'حول Wanderlog',
     lede: 'بحث عن الرحلات الجوية ومخطِّط سفر: قارن الأسعار بين التواريخ، وتابِع المسارات التي تهمك، ثم حوِّل رحلة جوية إلى رحلة بتواريخ وميزانية ودليل يرافقها.',
     whatTitle: 'ماذا يقدّم',

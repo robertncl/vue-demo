@@ -20,6 +20,7 @@ export const zh: Messages = {
     language: '语言',
     currency: '货币',
     rateNote: '按固定参考汇率由美元换算。',
+    label: '语言和货币',
   },
 
   common: {
@@ -29,7 +30,6 @@ export const zh: Messages = {
       other: '{count} 天',
     },
     best: '最佳',
-    now: '正当季',
     inSeasonNow: '正当季',
     reset: '全部清除',
     remove: '移除',
@@ -37,7 +37,6 @@ export const zh: Messages = {
     actions: '操作',
     close: '关闭',
     cancel: '取消',
-    range: '{from} → {to}',
   },
 
   media: {
@@ -45,7 +44,6 @@ export const zh: Messages = {
   },
 
   home: {
-    eyebrow: '机票',
     title: '找到你的航班',
     lede: '比较不同日期的票价，看看今天的价格是否划算，并追踪航线直到降价。',
     dealsTitle: '从{city}出发的特价机票',
@@ -122,7 +120,6 @@ export const zh: Messages = {
     emissionsTypical: '排放量一般',
     rowLabel:
       '{airline}。{departs} 从{from}出发，{arrives} 抵达{to}。{duration}，{stops}。{price}（{note}）。',
-    travelTime: '飞行时间：{duration}',
     layover: '中转 {duration} · {city}（{code}）',
     overnight: '隔夜',
     legroom: '腿部空间 {inches} 英寸',
@@ -132,7 +129,6 @@ export const zh: Messages = {
     select: '选择航班',
     trackPrices: '追踪价格',
     trackingOn: '你正在追踪此搜索。',
-    trackingOff: '查看最低票价如何变化。',
     seeTracked: '查看追踪的航班',
     stepsLabel: '预订步骤',
     stepDepart: '去程航班',
@@ -163,6 +159,8 @@ export const zh: Messages = {
     noReturnBody: '{date}没有返程航班。请换个返程日期。',
     startTitle: '去哪里？',
     startBody: '选择出发地、目的地和日期即可查看航班。',
+    changeSearch: '更改搜索',
+    filterSort: '筛选和排序',
   },
 
   filters: {
@@ -199,6 +197,7 @@ export const zh: Messages = {
     departAxis: '出发 ↓',
     returnAxis: '返程 →',
     gridCell: '{depart} 出发，{ret} 返程：{price}',
+    sameLength: '每个价格的行程天数相同。',
   },
 
   graph: {
@@ -210,10 +209,11 @@ export const zh: Messages = {
     departure: '出发日期',
     cheapest: '最低价',
     lowestLabel: '最低 {price}',
+    miniTitle: '各出发日最低票价',
+    lowestOn: '最低为 {price}，{date}出发。',
   },
 
   insights: {
-    eyebrow: '价格分析',
     title_low: '当前价格偏低',
     title_typical: '当前价格一般',
     title_high: '当前价格偏高',
@@ -225,6 +225,8 @@ export const zh: Messages = {
     typical: '一般',
     high: '偏高',
     meterLabel: '当前价格 {current}；一般范围 {low} 至 {high}',
+    cheaperDay: '{date}出发只需 {price}，便宜 {amount}。',
+    switchTo: '改为{date}',
   },
 
   booking: {
@@ -244,10 +246,10 @@ export const zh: Messages = {
     missingTitle: '该航班已不可订',
     missingBody: '链接生成后时刻表可能已有变化。请重新搜索最新航班。',
     searchAgain: '重新搜索',
+    discount: '往返优惠',
   },
 
   explore: {
-    eyebrow: '探索',
     title: '从{city}出发能去哪里？',
     subtitle: '每个有指南的目的地，按你所选月份的往返最低价排列。',
     controlsLabel: '探索选项',
@@ -257,10 +259,12 @@ export const zh: Messages = {
     length_week: '1 周',
     length_fortnight: '2 周',
     nonstopOnly: '仅直飞',
-    count: { other: '{count} 个目的地。' },
+    count: { other: '{count} 个目的地' },
     priceNote: '经济舱，一位成人，最便宜的日期优先。',
     emptyTitle: '没有匹配结果',
     emptyBody: '换个月份或地区试试，或接受经停航班。',
+    colDates: '日期',
+    colFlight: '航班',
   },
 
   deals: {
@@ -270,7 +274,6 @@ export const zh: Messages = {
   },
 
   tracked: {
-    eyebrow: '价格追踪',
     title: '追踪的航班',
     subtitle: '你关注的搜索，以及今天的最低票价和过去 30 天的变化。',
     now: '当前最低价',
@@ -301,7 +304,6 @@ export const zh: Messages = {
   },
 
   destinations: {
-    eyebrow: '目录',
     title: '目的地',
     resultCount: '{total} 个目的地中的 {count} 个',
     sortNote: '按每日预算排序，最便宜的在前。',
@@ -377,7 +379,6 @@ export const zh: Messages = {
   },
 
   wishlist: {
-    eyebrow: '心愿单',
     title: '收藏的目的地',
     subtitle: '并排比较价格和季节。保存在此浏览器中，直到你把它变成行程。',
     startTrip: '开始行程',
@@ -387,7 +388,6 @@ export const zh: Messages = {
   },
 
   trips: {
-    eyebrow: '规划',
     title: '行程',
     subtitle:
       '先定日期和预算，再安排每一天。添加计划时费用会自动汇总；所有内容都保存在此浏览器中。',
@@ -399,7 +399,7 @@ export const zh: Messages = {
     budget: '预算（{currency}）',
     addTrip: '添加行程',
     yourTrips: '你的行程',
-    noTrips: '还没有行程。在上方添加，或预订航班后加入行程。',
+    noTrips: '还没有行程。在下方添加，或预订航班后加入行程。',
     tripMeta: '{count} 项活动 · 已花 {spent}，预算 {budget}',
     removeTrip: '删除前往{name}的行程',
     deleteWarning: '这会删除该行程及其活动和预算。此操作无法撤销。',
@@ -435,10 +435,10 @@ export const zh: Messages = {
     empty: '还没有安排。在上方添加第一项。',
     dayLabel: '第 {n} 天',
     removeActivity: '移除{name}',
+    used: '已规划预算的 {percent}%。',
   },
 
   about: {
-    eyebrow: '关于',
     title: '关于 Wanderlog',
     lede: '一个机票搜索与旅行规划工具：比较不同日期的票价，追踪你关心的航线，再把航班变成带日期、预算和指南的行程。',
     whatTitle: '功能',

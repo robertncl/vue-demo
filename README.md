@@ -30,15 +30,21 @@ serves, starting at `/`.
 
 ## Design system
 
-The UI is built on the ACME design system (v5). `src/assets/acme.css` is a port of that system:
-its tokens (from `tokens.css`), its self-hosted fonts (`src/assets/fonts/`, Archivo and JetBrains
-Mono under the SIL OFL) and the `.acme-*` classes from its component stylesheet for buttons, forms,
-cards, badges, alerts, tables, tabs, the top bar and breadcrumbs. Sections the app has no use for
-(modal, presentation slides, report documents) are left out. `src/assets/main.css` is the thin
-app layer on top: the page well, the section kicker, the card grid; it introduces no new colour,
-type or spacing values, only compositions of the tokens.
+The UI is built on the ACME design system (v6). `src/assets/acme.css` is a port of that system:
+its tokens (from `tokens.css`), its self-hosted fonts (`src/assets/fonts/`, Inter and JetBrains
+Mono under the SIL OFL) and the `.acme-*` classes from its component stylesheet, including the
+top bar, tab bar, lists, tables, tabs, modal and bottom sheet. Sections the app has no use for
+(presentation slides, report documents) are left out. `src/assets/main.css` is the thin app layer
+on top: the page well, columns, table frames, steps and bars. It introduces no new colour, type
+or spacing values, only compositions of the tokens. Icons are Lucide paths in
+`components/common/AppIcon.vue`, the substitution ACME names for glyphs it doesn't ship.
 
-ACME v5 is Graphite + ink + Blue, set in one typeface (Inter), and it is **light theme only**:
+Below 640px the app follows ACME's phone patterns: primary navigation moves to a bottom tab bar,
+deals become lists instead of cards and tables, other tables stack their rows, and confirmations
+open as a bottom sheet. The few components that render different markup ask `useCompact()`
+(`src/lib/compact.ts`); everything else adapts in CSS.
+
+ACME v6 is Graphite + ink + Blue, set in one typeface (Inter), and it is **light theme only**:
 there is no `prefers-color-scheme` override and no theme switch, so the app looks the same whatever
 the system preference.
 
@@ -197,7 +203,8 @@ src/
 │   ├── acme.css                # ACME design system: tokens, base and .acme-* classes
 │   └── main.css                # app layer composed from those tokens
 ├── components/
-│   ├── layout/                 # AppHeader, AppFooter, SettingsMenu
+│   ├── common/                 # AppIcon, StatusIcon, SeasonBadge, TabSet
+│   ├── layout/                 # AppHeader, AppTabBar, AppFooter, SettingsMenu
 │   ├── flights/                # search form, popovers, rows, filters, date tools, charts
 │   ├── destinations/           # DestinationCard, DestinationMedia, TopPick
 │   └── travel/                 # TripForm, TripList, ItineraryPlanner

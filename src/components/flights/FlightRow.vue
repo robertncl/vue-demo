@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, useId } from 'vue'
 import AirlineMark from './AirlineMark.vue'
+import AppIcon from '@/components/common/AppIcon.vue'
 import { findAirline } from '@/data/airlines'
 import { findAirport } from '@/data/airports'
 import { useI18n } from '@/i18n'
@@ -125,7 +126,9 @@ const summaryLabel = computed(() =>
         <span class="sub">{{ stopsDetail }}</span>
       </span>
       <span class="col emissions">
-        <span class="lead num">{{ t('flights.emissions', { kg: number(option.emissionsKg) }) }}</span>
+        <span class="lead num">{{
+          t('flights.emissions', { kg: number(option.emissionsKg) })
+        }}</span>
         <span v-if="emissionsDelta <= -10" class="sub">
           {{ t('flights.emissionsLower', { pct: -emissionsDelta }) }}
         </span>
@@ -138,35 +141,34 @@ const summaryLabel = computed(() =>
         <span class="lead amount">{{ money(total) }}</span>
         <span class="sub">{{ priceNote }}</span>
       </span>
-      <svg class="chevron" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
-        <path d="M3.5 6 8 10.5 12.5 6" fill="none" stroke="currentColor" stroke-width="1.5" />
-      </svg>
+      <AppIcon class="chevron" name="down" />
     </button>
 
     <div v-if="expanded" :id="detailsId" class="details">
       <ol class="timeline">
         <template v-for="(segment, index) in option.segments" :key="segment.flightNumber">
           <li class="segment">
-            <p class="stop">
-              <strong class="num">{{ time(segment.departs) }}</strong>
+            <p class="clock num">
+              {{ time(segment.departs) }}
               <sup v-if="dayOffset(segment.departs)" class="offset" dir="ltr">
                 {{ signed(dayOffset(segment.departs)) }}
               </sup>
-              · {{ airportName(segment.from) }}
             </p>
-            <p class="travel">{{ t('flights.travelTime', { duration: duration(segment.durationMin) }) }}</p>
-            <p class="stop">
-              <strong class="num">{{ time(segment.arrives) }}</strong>
+            <p>{{ airportName(segment.from) }}</p>
+            <p class="muted">{{ duration(segment.durationMin) }}</p>
+            <p class="muted">
+              {{ findAirline(segment.airline)?.name }} · {{ t(`search.cabin_${cabin}`) }} ·
+              {{ segment.aircraft }} ·
+              <span class="code" dir="ltr">{{ segment.flightNumber }}</span> ·
+              {{ legroom(segment.airline, segment.distanceKm) }}
+            </p>
+            <p class="clock num">
+              {{ time(segment.arrives) }}
               <sup v-if="dayOffset(segment.arrives)" class="offset" dir="ltr">
                 {{ signed(dayOffset(segment.arrives)) }}
               </sup>
-              · {{ airportName(segment.to) }}
             </p>
-            <p class="meta">
-              {{ findAirline(segment.airline)?.name }} · {{ t(`search.cabin_${cabin}`) }} ·
-              {{ segment.aircraft }} · {{ segment.flightNumber }} ·
-              {{ legroom(segment.airline, segment.distanceKm) }}
-            </p>
+            <p>{{ airportName(segment.to) }}</p>
           </li>
           <li v-if="option.layovers[index]" class="layover">
             {{
@@ -176,7 +178,7 @@ const summaryLabel = computed(() =>
                 code: option.layovers[index]!.airport,
               })
             }}
-            <span v-if="option.layovers[index]!.overnight" class="mod-badge">
+            <span v-if="option.layovers[index]!.overnight" class="acme-badge">
               {{ t('flights.overnight') }}
             </span>
           </li>
@@ -184,7 +186,11 @@ const summaryLabel = computed(() =>
       </ol>
 
       <div v-if="actionLabel" class="actions">
-        <button class="mod-btn mod-btn--secondary select" type="button" @click="emit('select', option)">
+        <button
+          class="acme-btn acme-btn--secondary select"
+          type="button"
+          @click="emit('select', option)"
+        >
           {{ actionLabel }}
         </button>
       </div>
@@ -195,34 +201,35 @@ const summaryLabel = computed(() =>
 <style scoped>
 .flight-row {
   list-style: none;
-  border-block-end: 1px solid var(--mod-rule);
   /* The row lays itself out by its own width, so it fits a narrow column on a
      wide screen (the booking summary) as well as a phone. */
   container: flight-row / inline-size;
 }
 
-.flight-row:last-child {
-  border-block-end: none;
+.flight-row + .flight-row {
+  border-block-start: 1px solid var(--acme-color-border);
 }
 
 .summary {
   display: grid;
-  grid-template-columns: auto minmax(0, 2.2fr) minmax(0, 1.3fr) minmax(0, 1.4fr) minmax(0, 1.3fr) minmax(0, 1fr) auto;
+  grid-template-columns:
+    auto minmax(0, 1.8fr) minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, 1.1fr)
+    minmax(5rem, auto) auto;
   align-items: center;
-  gap: var(--mod-space-3);
+  gap: var(--acme-space-4);
   inline-size: 100%;
-  padding: var(--mod-space-3) var(--mod-space-4);
-  border: none;
+  padding: var(--acme-space-4) var(--acme-space-5);
+  border: 0;
   background: none;
   font: inherit;
   color: inherit;
   text-align: start;
   cursor: pointer;
-  transition: background-color var(--mod-duration-base) var(--mod-ease-out);
+  transition: background-color var(--acme-duration-fast) var(--acme-ease-out);
 }
 
 .summary:hover {
-  background: var(--mod-paper-2);
+  background: var(--acme-color-surface);
 }
 
 .summary:focus-visible {
@@ -230,45 +237,40 @@ const summaryLabel = computed(() =>
 }
 
 .col {
-  display: flex;
-  flex-direction: column;
-  gap: 0.125rem;
+  display: grid;
   min-width: 0;
 }
 
 .lead {
-  font-size: var(--mod-size-body);
+  font-size: var(--acme-text-sm);
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
 .sub {
-  font-size: var(--mod-size-label);
-  color: var(--mod-ink-2);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  font-size: var(--acme-text-xs);
+  color: var(--acme-color-text-muted);
 }
 
 .offset {
   margin-inline-start: 0.125rem;
-  font-size: 0.7em;
+  font-size: 0.75em;
   font-weight: 600;
-  color: var(--mod-ink-2);
+  line-height: 1;
+  color: var(--acme-color-text-muted);
 }
 
 .price {
-  align-items: flex-end;
   text-align: end;
 }
 
-.emissions .lead {
-  font-size: var(--mod-size-small);
-  font-weight: 600;
+.price .lead {
+  font-size: var(--acme-text-md);
 }
 
 .chevron {
-  color: var(--mod-ink-2);
-  transition: rotate var(--mod-duration-base) var(--mod-ease-out);
+  color: var(--acme-color-text-subtle);
+  transition: rotate var(--acme-duration-base) var(--acme-ease-in-out);
 }
 
 .expanded .chevron {
@@ -277,53 +279,49 @@ const summaryLabel = computed(() =>
 
 .details {
   display: grid;
-  gap: var(--mod-space-3);
-  padding: 0 var(--mod-space-4) var(--mod-space-4);
-  /* Line the timeline up under the times, past the airline mark. */
-  padding-inline-start: calc(var(--mod-space-4) + 2.25rem + var(--mod-space-3));
+  gap: var(--acme-space-4);
+  padding: var(--acme-space-4) var(--acme-space-5) var(--acme-space-5);
+  border-block-start: 1px solid var(--acme-color-border);
+  background: var(--acme-color-surface);
 }
 
 .timeline {
+  display: grid;
+  gap: var(--acme-space-4);
   margin: 0;
   padding: 0;
-  display: grid;
-  gap: var(--mod-space-3);
+  list-style: none;
+  font-size: var(--acme-text-sm);
 }
 
+/* Times on the left, what happens at each on the right. */
 .segment {
-  list-style: none;
-  padding-inline-start: var(--mod-space-3);
-  border-inline-start: 2px solid var(--mod-rule);
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr);
+  gap: var(--acme-space-1) var(--acme-space-4);
 }
 
 .segment p {
   margin: 0;
-  font-size: var(--mod-size-small);
 }
 
-.travel,
-.meta {
-  color: var(--mod-ink-2);
+.clock {
+  font-weight: 600;
 }
 
-.travel {
-  padding-block: var(--mod-space-1);
-}
-
-.meta {
-  margin-top: var(--mod-space-2) !important;
-  font-size: var(--mod-size-label) !important;
+.code {
+  font-family: var(--acme-font-mono);
+  font-size: 0.9em;
 }
 
 .layover {
-  list-style: none;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--mod-space-2);
-  padding: var(--mod-space-2) var(--mod-space-3);
-  border-block: 1px solid var(--mod-rule);
-  font-size: var(--mod-size-small);
-  color: var(--mod-ink-2);
+  gap: var(--acme-space-2);
+  padding-block: var(--acme-space-2);
+  border-block: 1px solid var(--acme-color-border);
+  color: var(--acme-color-text-muted);
 }
 
 .actions {
@@ -331,89 +329,53 @@ const summaryLabel = computed(() =>
   justify-content: flex-end;
 }
 
-@container flight-row (max-width: 820px) {
+@container flight-row (max-width: 700px) {
   .summary {
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    grid-template-areas:
-      'mark when price'
-      'mark length price'
-      'mark stops chevron';
-    row-gap: var(--mod-space-1);
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--acme-space-1) var(--acme-space-3);
   }
 
-  .summary > :first-child {
-    grid-area: mark;
-    align-self: start;
-  }
-
-  .when {
-    grid-area: when;
-  }
-
-  .length {
-    grid-area: length;
-    flex-direction: row;
-    gap: var(--mod-space-2);
-  }
-
-  .stops {
-    grid-area: stops;
-    flex-direction: row;
-    gap: var(--mod-space-2);
-  }
-
-  .price {
-    grid-area: price;
-    align-self: start;
-  }
-
-  .chevron {
-    grid-area: chevron;
-    justify-self: end;
-  }
-
-  .emissions {
+  .summary > :is(:first-child, .emissions, .chevron) {
     display: none;
   }
 
-  .length .lead,
-  .stops .lead {
-    font-size: var(--mod-size-small);
-    font-weight: 600;
-  }
-
-  .details {
-    padding-inline-start: var(--mod-space-4);
-  }
-}
-
-/* Phones: the row runs edge to edge like the headings above it, and the duration and
-   stops use the width under the price, so no figure breaks in two. */
-@container flight-row (max-width: 480px) {
-  .summary {
-    grid-template-areas:
-      'mark when price'
-      'mark length length'
-      'mark stops chevron';
-    column-gap: var(--mod-space-2);
-    padding-inline: var(--mod-space-1);
-  }
-
-  .lead {
-    white-space: nowrap;
-  }
-
-  .when .lead {
-    font-size: var(--mod-size-small);
+  .price {
+    grid-area: 1 / 2;
+    align-self: start;
   }
 
   .length,
   .stops {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
     align-items: baseline;
+    gap: 0 var(--acme-space-2);
   }
 
+  :is(.length, .stops) .lead {
+    font-weight: 500;
+  }
+
+  .segment {
+    grid-template-columns: 5.5rem minmax(0, 1fr);
+    column-gap: var(--acme-space-3);
+  }
+}
+
+@container flight-row (max-width: 480px) {
+  .summary,
   .details {
-    padding-inline: var(--mod-space-1);
+    padding-inline: var(--acme-space-4);
+  }
+
+  /* No time, duration or stop count breaks in two. */
+  .lead {
+    white-space: nowrap;
+  }
+
+  .select {
+    inline-size: 100%;
   }
 }
 </style>

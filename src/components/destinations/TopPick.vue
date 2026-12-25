@@ -5,11 +5,12 @@ import { useDestinationsStore } from '@/stores/destinations'
 import { useTravelStore } from '@/stores/travel'
 import { useI18n } from '@/i18n'
 import DestinationMedia from './DestinationMedia.vue'
-import StatusIcon from '@/components/common/StatusIcon.vue'
+import AppIcon from '@/components/common/AppIcon.vue'
+import SeasonBadge from '@/components/common/SeasonBadge.vue'
 
 const store = useDestinationsStore()
 const travel = useTravelStore()
-const { t, plural, money, month, region } = useI18n()
+const { t, plural, money, month, region, date } = useI18n()
 
 const pick = computed(() => store.topPick)
 const monthName = computed(() => month(store.currentMonth))
@@ -26,221 +27,134 @@ const planRoute = computed(() => ({
 </script>
 
 <template>
-  <div v-if="pick" class="top-pick">
-    <article class="mod-card hero">
-      <DestinationMedia :label="t('media.photoOf', { name: pick.name })" ratio="21 / 9" />
+  <section v-if="pick" class="stack-4 top-pick">
+    <h2>{{ t('topPick.eyebrow', { month: monthName }) }}</h2>
 
-      <div class="mod-card__body detail">
-        <div class="detail-head">
-          <div>
-            <p class="kicker">{{ t('topPick.eyebrow', { month: monthName }) }}</p>
-            <h2>{{ pick.name }}</h2>
-            <p class="where">{{ pick.country }} · {{ region(pick.region) }}</p>
+    <div class="layout">
+      <article class="acme-card">
+        <DestinationMedia :label="t('media.photoOf', { name: pick.name })" ratio="21 / 9" />
+
+        <div class="acme-card__body stack-4 detail">
+          <div class="split">
+            <div>
+              <h3 class="name">{{ pick.name }}</h3>
+              <p class="small muted">{{ pick.country }} · {{ region(pick.region) }}</p>
+            </div>
+            <SeasonBadge v-if="store.inSeason(pick)" class="season-flag" />
           </div>
-          <span v-if="store.inSeason(pick)" class="mod-badge mod-badge--success season-flag">
-            <StatusIcon variant="success" :size="12" />
-            {{ t('common.inSeasonNow') }}
-          </span>
+
+          <p class="why">{{ store.noteForMonth(pick) }}</p>
+
+          <dl class="facts figures">
+            <div>
+              <dt>{{ t('topPick.aDay') }}</dt>
+              <dd>{{ money(pick.dailyBudget) }}</dd>
+            </div>
+            <div>
+              <dt>{{ t('topPick.aWeek') }}</dt>
+              <dd>{{ money(weekBudget) }}</dd>
+            </div>
+          </dl>
         </div>
 
-        <p class="why">{{ store.noteForMonth(pick) }}</p>
+        <div class="acme-card__footer actions">
+          <RouterLink class="acme-btn acme-btn--secondary" :to="`/destinations/${pick.slug}`">
+            {{ t('topPick.readGuideNamed', { name: pick.name }) }}
+          </RouterLink>
+          <RouterLink class="acme-btn acme-btn--ghost" :to="planRoute">
+            {{ t('topPick.startTrip') }}
+          </RouterLink>
+        </div>
+      </article>
 
-        <dl class="figures">
-          <div>
-            <dt>{{ t('topPick.aDay') }}</dt>
-            <dd class="num">{{ money(pick.dailyBudget) }}</dd>
-          </div>
-          <div>
-            <dt>{{ t('topPick.aWeek') }}</dt>
-            <dd class="num">{{ money(weekBudget) }}</dd>
-          </div>
-        </dl>
-      </div>
-
-      <div class="mod-card__footer actions">
-        <RouterLink class="mod-btn mod-btn--secondary" :to="`/destinations/${pick.slug}`">
-          {{ t('topPick.readGuideNamed', { name: pick.name }) }}
-        </RouterLink>
-        <RouterLink class="mod-btn mod-btn--ghost" :to="planRoute">
-          {{ t('topPick.startTrip') }}
-        </RouterLink>
-      </div>
-    </article>
-
-    <div class="side">
-      <div v-if="store.topPickRunnersUp.length" class="mod-card">
-        <div class="mod-card__body side-body">
+      <div class="stack-8">
+        <div v-if="store.topPickRunnersUp.length" class="stack-4">
           <h3>{{ t('topPick.runnersUp', { month: monthName }) }}</h3>
-          <ul class="runners">
+          <ul class="acme-list acme-list--inset">
             <li v-for="item in store.topPickRunnersUp" :key="item.slug" class="runner">
-              <RouterLink :to="`/destinations/${item.slug}`">
-                <span class="runner-text">
-                  <strong>{{ item.name }}</strong>
-                  <span class="muted">{{ store.noteForMonth(item) }}</span>
+              <RouterLink class="acme-list__row" :to="`/destinations/${item.slug}`">
+                <span class="acme-list__body">
+                  <span class="acme-list__title">{{ item.name }}</span>
+                  <span class="acme-list__meta">{{ store.noteForMonth(item) }}</span>
                 </span>
-                <span class="runner-price num">{{ money(item.dailyBudget) }}</span>
+                <span class="acme-list__value">
+                  {{ money(item.dailyBudget)
+                  }}<span class="tiny muted">{{ t('common.aDay') }}</span>
+                </span>
+                <AppIcon class="acme-list__chevron" name="next" />
               </RouterLink>
             </li>
           </ul>
         </div>
-      </div>
 
-      <div v-if="travel.nextTrip" class="mod-card next-trip">
-        <div class="mod-card__body side-body">
-          <p class="kicker">{{ t('home.nextDeparture') }}</p>
-          <h3>{{ travel.nextTrip.destination }}</h3>
-          <p class="next-meta num">
-            {{ t('common.range', { from: travel.nextTrip.startDate, to: travel.nextTrip.endDate }) }} ·
-            {{ plural('common.dayCount', travel.durationOf(travel.nextTrip)) }} ·
-            {{ money(travel.nextTrip.budget) }}
-          </p>
-          <RouterLink class="mod-btn mod-btn--secondary mod-btn--sm open-planner" to="/trips">
-            {{ t('home.openPlanner') }}
-          </RouterLink>
+        <div v-if="travel.nextTrip" class="stack-4 next-trip">
+          <h3>{{ t('home.nextDeparture') }}</h3>
+          <div class="acme-card">
+            <div class="acme-card__body stack">
+              <h4>{{ travel.nextTrip.destination }}</h4>
+              <p class="small muted num">
+                {{ date(travel.nextTrip.startDate, 'day') }} –
+                {{ date(travel.nextTrip.endDate, 'day') }} ·
+                {{ plural('common.dayCount', travel.durationOf(travel.nextTrip)) }} ·
+                {{ money(travel.nextTrip.budget) }}
+              </p>
+              <RouterLink
+                class="acme-btn acme-btn--secondary acme-btn--sm open-planner"
+                to="/trips"
+              >
+                {{ t('home.openPlanner') }}
+              </RouterLink>
+            </div>
+          </div>
         </div>
       </div>
     </div>
-  </div>
+  </section>
 </template>
 
 <style scoped>
-.top-pick {
+.layout {
   display: grid;
-  grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
-  gap: var(--mod-space-4);
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--acme-space-8);
   align-items: start;
 }
 
-.detail {
-  display: flex;
-  flex-direction: column;
-  gap: var(--mod-space-3);
-}
-
-.detail-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--mod-space-3);
-  flex-wrap: wrap;
-}
-
-.detail-head h2 {
-  margin: var(--mod-space-1) 0 0;
-  font-size: var(--mod-size-heading-2);
-}
-
-.where {
-  margin: 0;
-  color: var(--mod-ink-2);
-  font-size: var(--mod-size-small);
+.page .name {
+  font-size: var(--acme-text-xl);
 }
 
 .why {
-  margin: 0;
   max-width: 60ch;
-  text-wrap: pretty;
-}
-
-.figures {
-  display: flex;
-  gap: var(--mod-space-5);
-  flex-wrap: wrap;
-  padding-top: var(--mod-space-2);
-}
-
-.figures dt {
-  font-size: var(--mod-size-label);
-  color: var(--mod-ink-2);
-  font-weight: 600;
-}
-
-.figures dd {
-  margin: 0;
-  font-size: var(--mod-size-heading-2);
-  font-weight: 600;
 }
 
 .actions {
-  gap: var(--mod-space-3);
   flex-wrap: wrap;
 }
 
-.side {
-  display: flex;
-  flex-direction: column;
-  gap: var(--mod-space-3);
-}
-
-.side-body {
-  padding: var(--mod-space-4);
-}
-
-.side-body h3 {
-  margin: 0 0 var(--mod-space-3);
-  font-size: var(--mod-size-heading-3);
-}
-
-.runners {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-}
-
-.runner {
-  border-top: 1px solid var(--mod-rule);
-}
-
-.runner a {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--mod-space-3);
-  padding: var(--mod-space-3) 0;
-  text-decoration: none;
-  color: var(--mod-ink);
-}
-
-.runner-text strong {
-  display: block;
-  font-weight: 600;
-}
-
-.runner-text .muted {
-  font-size: var(--mod-size-small);
-}
-
-.runner-price {
+.runner .acme-list__value {
+  font-size: var(--acme-text-sm);
   font-weight: 600;
   white-space: nowrap;
 }
 
-.next-trip .kicker + h3 {
-  margin: var(--mod-space-2) 0 0;
-  font-size: var(--mod-size-heading-3);
+.runner .acme-list__value .muted {
+  font-weight: 400;
 }
 
-.next-meta {
-  margin: var(--mod-space-2) 0 0;
-  font-size: var(--mod-size-small);
-  color: var(--mod-ink-2);
+.next-trip h4 {
+  margin: 0;
+  font-size: var(--acme-text-md);
 }
 
 .open-planner {
-  align-self: flex-start;
-  margin-top: var(--mod-space-3);
+  justify-self: start;
+  margin-block-start: var(--acme-space-2);
 }
 
-.next-trip .side-body {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-}
-
-@media (max-width: 900px) {
-  .top-pick {
-    grid-template-columns: minmax(0, 1fr);
+@media (min-width: 1024px) {
+  .layout {
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
   }
 }
 </style>

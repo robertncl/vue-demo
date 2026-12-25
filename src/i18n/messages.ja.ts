@@ -19,6 +19,7 @@ export const ja: Messages = {
     language: '言語',
     currency: '通貨',
     rateNote: '固定の参考レートでUSDから換算しています。',
+    label: '言語と通貨',
   },
 
   common: {
@@ -28,7 +29,6 @@ export const ja: Messages = {
       other: '{count}日間',
     },
     best: 'ベスト',
-    now: '今',
     inSeasonNow: '今がシーズン',
     reset: 'すべて解除',
     remove: '外す',
@@ -36,7 +36,6 @@ export const ja: Messages = {
     actions: '操作',
     close: '閉じる',
     cancel: 'キャンセル',
-    range: '{from} → {to}',
   },
 
   media: {
@@ -44,7 +43,6 @@ export const ja: Messages = {
   },
 
   home: {
-    eyebrow: 'フライト',
     title: 'フライトを探す',
     lede: '日付ごとに運賃を比べ、今日の価格がお得かを確かめ、値下がりするまでルートを追跡できます。',
     dealsTitle: '{city}発の格安フライト',
@@ -127,7 +125,6 @@ export const ja: Messages = {
     emissionsTypical: '標準的な排出量',
     rowLabel:
       '{airline}。{from}を{departs}に出発、{to}に{arrives}に到着。{duration}、{stops}。{price}（{note}）。',
-    travelTime: '所要時間：{duration}',
     layover: '乗継 {duration} · {city}（{code}）',
     overnight: '夜間乗継',
     legroom: '足元 {inches} インチ',
@@ -137,7 +134,6 @@ export const ja: Messages = {
     select: 'この便を選ぶ',
     trackPrices: '価格を追跡',
     trackingOn: 'この検索を追跡中です。',
-    trackingOff: '最安運賃の動きを確認できます。',
     seeTracked: '追跡中のフライトを見る',
     stepsLabel: '予約の手順',
     stepDepart: '往路便',
@@ -180,6 +176,8 @@ export const ja: Messages = {
     noReturnBody: '{date}の復路便はありません。別の帰着日を試してください。',
     startTitle: 'どこへ行きますか？',
     startBody: '出発地、目的地、日程を選ぶとフライトが表示されます。',
+    changeSearch: '検索条件を変更',
+    filterSort: '絞り込みと並べ替え',
   },
 
   filters: {
@@ -219,6 +217,7 @@ export const ja: Messages = {
     departAxis: '出発 ↓',
     returnAxis: '帰着 →',
     gridCell: '出発 {depart}、帰着 {ret}：{price}',
+    sameLength: 'どの価格も旅行日数は同じです。',
   },
 
   graph: {
@@ -230,10 +229,11 @@ export const ja: Messages = {
     departure: '出発日',
     cheapest: '最安値',
     lowestLabel: '最安 {price}',
+    miniTitle: '出発日別の最安運賃',
+    lowestOn: '最安値は{date}出発の{price}です。',
   },
 
   insights: {
-    eyebrow: '価格の目安',
     title_low: '現在の価格は安めです',
     title_typical: '現在の価格は標準的です',
     title_high: '現在の価格は高めです',
@@ -245,6 +245,8 @@ export const ja: Messages = {
     typical: '標準',
     high: '高い',
     meterLabel: '現在の価格 {current}、標準的な範囲 {low}〜{high}',
+    cheaperDay: '{date}に出発すると{price}で、{amount}安くなります。',
+    switchTo: '{date}に変更',
   },
 
   booking: {
@@ -275,10 +277,10 @@ export const ja: Messages = {
     missingBody:
       'リンクの作成後に時刻表が変わった可能性があります。もう一度検索して最新の便をご確認ください。',
     searchAgain: 'もう一度検索',
+    discount: '往復割引',
   },
 
   explore: {
-    eyebrow: '見つける',
     title: '{city}からどこへ行ける？',
     subtitle: 'ガイドのあるすべての旅先を、選んだ月の往復最安値で表示します。',
     controlsLabel: '表示オプション',
@@ -289,12 +291,14 @@ export const ja: Messages = {
     length_fortnight: '2週間',
     nonstopOnly: '直行便のみ',
     count: {
-      one: '{count}件の旅先。',
-      other: '{count}件の旅先。',
+      one: '{count}件の旅先',
+      other: '{count}件の旅先',
     },
     priceNote: 'エコノミー、大人1名、安い日程順。',
     emptyTitle: '該当なし',
     emptyBody: '別の月や地域を選ぶか、乗継便も含めてください。',
+    colDates: '日程',
+    colFlight: 'フライト',
   },
 
   deals: {
@@ -304,7 +308,6 @@ export const ja: Messages = {
   },
 
   tracked: {
-    eyebrow: '価格の追跡',
     title: '追跡中のフライト',
     subtitle: '追跡している検索の、今日の最安運賃と過去30日間の推移です。',
     now: '現在の最安値',
@@ -335,7 +338,6 @@ export const ja: Messages = {
   },
 
   destinations: {
-    eyebrow: 'カタログ',
     title: '旅先',
     resultCount: '{total}件中{count}件',
     sortNote: '1日あたりの予算が安い順です。',
@@ -411,7 +413,6 @@ export const ja: Messages = {
   },
 
   wishlist: {
-    eyebrow: '候補リスト',
     title: '保存した旅先',
     subtitle: '価格とシーズンで並べて比較。旅程にするまでこのブラウザに保存されます。',
     startTrip: '旅程を作る',
@@ -421,7 +422,6 @@ export const ja: Messages = {
   },
 
   trips: {
-    eyebrow: 'プランナー',
     title: '旅程',
     subtitle:
       '日付と予算を決めて、あとは日ごとに。予定を足すたび費用が積み上がり、すべてこのブラウザに保存されます。',
@@ -433,7 +433,7 @@ export const ja: Messages = {
     budget: '予算（{currency}）',
     addTrip: '旅程を追加',
     yourTrips: 'あなたの旅程',
-    noTrips: 'まだ旅程はありません。上で追加するか、フライトを予約して旅程に追加してください。',
+    noTrips: 'まだ旅程はありません。下で追加するか、フライトを予約して旅程に追加してください。',
     tripMeta: '{count}件の予定 · {budget}のうち{spent}',
     removeTrip: '{name}への旅程を削除',
     deleteWarning: '旅程とそのアクティビティ、予算が削除されます。この操作は元に戻せません。',
@@ -471,10 +471,10 @@ export const ja: Messages = {
     empty: 'まだ予定がありません。上から最初の予定を追加してください。',
     dayLabel: '{n}日目',
     removeActivity: '{name}を外す',
+    used: '予算の{percent}%を計画済みです。',
   },
 
   about: {
-    eyebrow: 'このアプリ',
     title: 'Wanderlogについて',
     lede: 'フライト検索と旅行プランナー。日付ごとに運賃を比べ、気になるルートを追跡し、フライトを日程と予算とガイド付きの旅程に変えられます。',
     whatTitle: 'できること',

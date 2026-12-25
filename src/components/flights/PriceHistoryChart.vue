@@ -5,7 +5,7 @@ import { useI18n } from '@/i18n'
 
 /**
  * A tracked search's cheapest price over the last month. One series, so no
- * legend: a 2px ink line, the latest value as a blue end dot with its
+ * legend: a 2px Graphite line, the latest value as a Blue end dot with its
  * label, and a crosshair readout on hover or arrow keys.
  */
 const props = defineProps<{
@@ -16,7 +16,7 @@ const props = defineProps<{
 const { t, money, date, dir } = useI18n()
 
 const HEIGHT = 140
-const PAD = { top: 16, right: 56, bottom: 22, left: 8 }
+const PAD = { top: 16, right: 64, bottom: 22, left: 56 }
 
 const root = ref<HTMLElement | null>(null)
 const width = ref(480)
@@ -34,7 +34,9 @@ onBeforeUnmount(() => observer?.disconnect())
 const known = computed(() =>
   props.points
     .map((point, index) => ({ ...point, index }))
-    .filter((point): point is { date: string; total: number; index: number } => point.total !== null),
+    .filter(
+      (point): point is { date: string; total: number; index: number } => point.total !== null,
+    ),
 )
 
 const domain = computed(() => {
@@ -51,20 +53,33 @@ const x = (index: number) =>
   PAD.left + (index / Math.max(1, props.points.length - 1)) * (width.value - PAD.left - PAD.right)
 const y = (value: number) =>
   PAD.top +
-  (1 - (value - domain.value.lo) / (domain.value.hi - domain.value.lo)) * (HEIGHT - PAD.top - PAD.bottom)
+  (1 - (value - domain.value.lo) / (domain.value.hi - domain.value.lo)) *
+    (HEIGHT - PAD.top - PAD.bottom)
 
 const path = computed(() =>
   known.value
-    .map((point, i) => `${i === 0 ? 'M' : 'L'}${x(point.index).toFixed(1)},${y(point.total).toFixed(1)}`)
+    .map(
+      (point, i) =>
+        `${i === 0 ? 'M' : 'L'}${x(point.index).toFixed(1)},${y(point.total).toFixed(1)}`,
+    )
     .join(' '),
 )
 
 const last = computed(() => known.value[known.value.length - 1] ?? null)
-const ticks = computed(() => [domain.value.hi, (domain.value.hi + domain.value.lo) / 2, domain.value.lo])
+const ticks = computed(() => [
+  domain.value.hi,
+  (domain.value.hi + domain.value.lo) / 2,
+  domain.value.lo,
+])
+
+/** Isolated, so a right-to-left date keeps its word order inside the left-to-right chart. */
+const firstDay = computed(() => `\u2068${date(props.points[0]!.date, 'day')}\u2069`)
 
 const active = ref<number | null>(null)
 const activePoint = computed(() =>
-  active.value === null ? null : (known.value.find((point) => point.index === active.value) ?? null),
+  active.value === null
+    ? null
+    : (known.value.find((point) => point.index === active.value) ?? null),
 )
 
 function onPointer(event: PointerEvent) {
@@ -84,7 +99,8 @@ function onKey(event: KeyboardEvent) {
   const positions = known.value.map((point) => point.index)
   const current = active.value === null ? positions.length - 1 : positions.indexOf(active.value)
   if (event.key === 'ArrowLeft') active.value = positions[Math.max(0, current - 1)]!
-  else if (event.key === 'ArrowRight') active.value = positions[Math.min(positions.length - 1, current + 1)]!
+  else if (event.key === 'ArrowRight')
+    active.value = positions[Math.min(positions.length - 1, current + 1)]!
   else return
   event.preventDefault()
 }
@@ -124,9 +140,11 @@ function onKey(event: KeyboardEvent) {
             class="grid"
             :class="{ base: tick === domain.lo }"
           />
-          <text :x="width - PAD.right + 6" :y="y(tick) + 4" class="tick">{{ money(tick) }}</text>
+          <text :x="PAD.left - 8" :y="y(tick) + 4" class="tick" text-anchor="end">
+            {{ money(tick) }}
+          </text>
         </g>
-        <text :x="PAD.left" :y="HEIGHT - 4" class="tick">{{ date(points[0]!.date, 'day') }}</text>
+        <text :x="PAD.left" :y="HEIGHT - 4" class="tick">{{ firstDay }}</text>
         <text :x="width - PAD.right" :y="HEIGHT - 4" class="tick" text-anchor="end">
           {{ t('tracked.today') }}
         </text>
@@ -147,17 +165,20 @@ function onKey(event: KeyboardEvent) {
           class="dot"
         />
         <circle v-if="last" :cx="x(last.index)" :cy="y(last.total)" r="5" class="dot end" />
+        <text v-if="last" :x="x(last.index) + 10" :y="y(last.total) + 4" class="tick latest">
+          {{ money(last.total) }}
+        </text>
       </g>
     </svg>
-    <figcaption class="mod-visually-hidden">{{ label }}</figcaption>
+    <figcaption class="acme-visually-hidden">{{ label }}</figcaption>
     <details class="table-view">
       <summary>{{ t('graph.showTable') }}</summary>
       <div class="table-wrap">
-        <table class="mod-table">
+        <table class="acme-table">
           <tbody>
             <tr v-for="point in points" :key="point.date">
               <td>{{ date(point.date, 'long') }}</td>
-              <td class="mod-table__num">
+              <td class="acme-table__num">
                 {{ point.total === null ? t('dates.noFlights') : money(point.total) }}
               </td>
             </tr>
@@ -172,13 +193,13 @@ function onKey(event: KeyboardEvent) {
 .history {
   margin: 0;
   display: grid;
-  gap: var(--mod-space-2);
+  gap: var(--acme-space-2);
   min-width: 0;
 }
 
 .readout {
   margin: 0;
-  font-size: var(--mod-size-small);
+  font-size: var(--acme-text-sm);
 }
 
 svg {
@@ -189,52 +210,58 @@ svg {
 }
 
 .grid {
-  stroke: var(--mod-rule);
+  stroke: var(--acme-color-border);
   stroke-width: 1;
 }
 
 .grid.base {
-  stroke: var(--mod-ink);
+  stroke: var(--acme-color-border-strong);
 }
 
 .tick {
-  font: 400 11px var(--mod-font-sans);
-  fill: var(--mod-ink-2);
+  font: 400 11px var(--acme-font-sans);
+  fill: var(--acme-color-text-muted);
   font-variant-numeric: tabular-nums;
+}
+
+.tick.latest {
+  font-size: 12px;
+  font-weight: 600;
+  fill: var(--acme-color-text);
 }
 
 .line {
   fill: none;
-  stroke: var(--mod-data-line);
+  stroke: var(--acme-color-data);
   stroke-width: 2;
   stroke-linejoin: round;
   stroke-linecap: round;
 }
 
 .crosshair {
-  stroke: var(--mod-ink);
+  stroke: var(--acme-color-border-strong);
   stroke-width: 1;
 }
 
 .dot {
-  fill: var(--mod-data-line);
-  stroke: var(--mod-paper);
+  fill: var(--acme-color-data);
+  stroke: var(--acme-color-surface-raised);
   stroke-width: 2;
 }
 
 .dot.end {
-  fill: var(--mod-data-highlight);
+  fill: var(--acme-color-data-highlight);
 }
 
 .table-view summary {
   cursor: pointer;
-  font-size: var(--mod-size-small);
-  color: var(--mod-blue);
+  font-size: var(--acme-text-sm);
+  color: var(--acme-color-link);
 }
 
 .table-view .table-wrap {
   max-block-size: 220px;
   overflow: auto;
-  margin-top: var(--mod-space-2);
+  margin-top: var(--acme-space-2);
 }
 </style>

@@ -59,12 +59,12 @@ const errorId = computed(() => `${props.id}-error`)
 </script>
 
 <template>
-  <div class="mod-field airport-field">
-    <label class="mod-label" :for="id">{{ label }}</label>
+  <div class="acme-field airport-field">
+    <label class="acme-label" :for="id">{{ label }}</label>
     <input
       :id="id"
       v-model="text"
-      class="mod-input"
+      class="acme-input"
       type="text"
       :name="name"
       :list="listId"
@@ -83,23 +83,8 @@ const errorId = computed(() => `${props.id}-error`)
         {{ airport.name }}, {{ airport.country }}
       </option>
     </datalist>
-    <p v-if="showError" :id="errorId" class="mod-error">
+    <p v-if="showError" :id="errorId" class="acme-error">
       {{ unknown ? t('search.unknownAirport') : t('search.pickAirport') }}
     </p>
   </div>
 </template>
-
-<style scoped>
-.airport-field {
-  min-width: 0;
-}
-
-.airport-field .mod-input {
-  width: 100%;
-  min-width: 0;
-}
-
-.mod-error {
-  margin: 0;
-}
-</style>

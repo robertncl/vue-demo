@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onBeforeUnmount, ref, useId } from 'vue'
+import AppIcon from '@/components/common/AppIcon.vue'
 
 /**
  * A button that opens a light-dismiss panel beneath it, built on the native
@@ -7,14 +8,21 @@ import { onBeforeUnmount, ref, useId } from 'vue'
  * Escape, outside clicks and the top layer; this component only places the
  * panel, since CSS anchor positioning isn't Baseline yet.
  */
-defineProps<{
-  /** The button's visible text. */
-  label: string
-  /** Names the panel for assistive tech; defaults to the button text. */
-  panelLabel?: string
-  /** Marks the trigger as holding a non-default value, e.g. an active filter. */
-  active?: boolean
-}>()
+withDefaults(
+  defineProps<{
+    /** The button's visible text. */
+    label: string
+    /** Names the panel for assistive tech; defaults to the button text. */
+    panelLabel?: string
+    /** Marks the trigger as holding a non-default value, e.g. an active filter. */
+    active?: boolean
+    /** `sm` for the chips over a list; `md` lines up with form fields. */
+    size?: 'sm' | 'md'
+    /** Shows only the trigger slot's icon; `label` still names the button. */
+    iconOnly?: boolean
+  }>(),
+  { size: 'md' },
+)
 
 const id = `popover-${useId()}`
 const button = ref<HTMLButtonElement | null>(null)
@@ -71,16 +79,18 @@ defineExpose({ close })
   <button
     ref="button"
     type="button"
-    class="popover-trigger"
-    :class="{ active }"
+    class="popover-trigger acme-btn"
+    :class="[
+      iconOnly ? 'acme-btn--ghost acme-btn--icon' : 'acme-btn--secondary',
+      { active, 'acme-btn--sm': size === 'sm' },
+    ]"
+    :aria-label="iconOnly ? label : undefined"
     :popovertarget="id"
     :aria-controls="id"
     :aria-expanded="open"
   >
     <slot name="trigger">{{ label }}</slot>
-    <svg class="chevron" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
-      <path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.5" />
-    </svg>
+    <AppIcon v-if="!iconOnly" class="chevron" name="down" :size="16" />
   </button>
   <div
     :id="id"
@@ -96,39 +106,16 @@ defineExpose({ close })
 </template>
 
 <style scoped>
-.popover-trigger {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--mod-space-2);
-  min-height: 2.25rem;
-  padding: 0 var(--mod-space-3);
-  border: 1px solid var(--mod-ink);
-  border-radius: var(--mod-radius-none);
-  background: var(--mod-paper);
-  font: 500 var(--mod-size-small) / 1 var(--mod-font-sans);
-  color: var(--mod-ink);
-  white-space: nowrap;
-  cursor: pointer;
-  transition:
-    background-color var(--mod-duration-base) var(--mod-ease-out),
-    border-color var(--mod-duration-base) var(--mod-ease-out);
-}
-
-.popover-trigger:hover {
-  background: var(--mod-paper-2);
-}
-
 /* An active filter is orientation, so it takes the selection treatment. */
-.popover-trigger.active {
-  border-color: var(--mod-blue);
-  background: var(--mod-blue-soft);
-  color: var(--mod-blue);
-  font-weight: 600;
+.popover-trigger.active,
+.popover-trigger.active:hover {
+  border-color: var(--acme-color-selected);
+  background: var(--acme-color-selected-soft);
 }
 
 .chevron {
   flex: none;
-  color: var(--mod-ink-2);
+  color: var(--acme-color-text-muted);
 }
 
 .popover-panel {
@@ -140,18 +127,18 @@ defineExpose({ close })
   max-width: min(360px, calc(100vw - 16px));
   max-height: min(480px, calc(100vh - 32px));
   overflow: auto;
-  padding: var(--mod-space-3);
-  border: 1px solid var(--mod-rule);
-  border-radius: var(--mod-radius-none);
-  background: var(--mod-paper);
-  color: var(--mod-ink);
-  box-shadow: none;
+  padding: var(--acme-space-4);
+  border: 1px solid var(--acme-color-border);
+  border-radius: var(--acme-radius-lg);
+  background: var(--acme-color-surface-raised);
+  color: var(--acme-color-text);
+  box-shadow: var(--acme-shadow-lg);
 }
 
 /* Display is only set on the open state so the closed popover stays hidden. */
 .popover-panel:is(:popover-open, .\:popover-open) {
   display: flex;
   flex-direction: column;
-  gap: var(--mod-space-3);
+  gap: var(--acme-space-3);
 }
 </style>

@@ -19,6 +19,7 @@ export const fr: Messages = {
     language: 'Langue',
     currency: 'Devise',
     rateNote: 'Converti depuis l’USD à des taux de référence fixes.',
+    label: 'Langue et devise',
   },
 
   common: {
@@ -28,7 +29,6 @@ export const fr: Messages = {
       other: '{count} jours',
     },
     best: 'Idéal',
-    now: 'maintenant',
     inSeasonNow: 'En saison maintenant',
     reset: 'Tout effacer',
     remove: 'Retirer',
@@ -36,7 +36,6 @@ export const fr: Messages = {
     actions: 'Actions',
     close: 'Fermer',
     cancel: 'Annuler',
-    range: '{from} → {to}',
   },
 
   media: {
@@ -44,7 +43,6 @@ export const fr: Messages = {
   },
 
   home: {
-    eyebrow: 'Vols',
     title: 'Trouvez votre vol',
     lede: 'Comparez les tarifs selon les dates, voyez si le prix du jour est intéressant et suivez un trajet jusqu’à ce qu’il baisse.',
     dealsTitle: 'Vols pas chers au départ de {city}',
@@ -132,7 +130,6 @@ export const fr: Messages = {
     emissionsTypical: 'Émissions habituelles',
     rowLabel:
       '{airline}. Départ de {from} à {departs}, arrivée à {to} à {arrives}. {duration}, {stops}. {price} {note}.',
-    travelTime: 'Durée du vol : {duration}',
     layover: 'Escale de {duration} · {city} ({code})',
     overnight: 'De nuit',
     legroom: 'Espace pour les jambes : {inches} po',
@@ -142,7 +139,6 @@ export const fr: Messages = {
     select: 'Choisir ce vol',
     trackPrices: 'Suivre les prix',
     trackingOn: 'Vous suivez cette recherche.',
-    trackingOff: 'Voyez comment évolue le tarif le plus bas.',
     seeTracked: 'Voir les vols suivis',
     stepsLabel: 'Étapes de la réservation',
     stepDepart: 'Vol aller',
@@ -186,6 +182,8 @@ export const fr: Messages = {
     noReturnBody: 'Aucun vol retour le {date}. Essayez une autre date de retour.',
     startTitle: 'Où allez-vous ?',
     startBody: 'Choisissez un départ, une destination et vos dates pour voir les vols.',
+    changeSearch: 'Modifier la recherche',
+    filterSort: 'Filtrer et trier',
   },
 
   filters: {
@@ -225,6 +223,7 @@ export const fr: Messages = {
     departAxis: 'Aller ↓',
     returnAxis: 'Retour →',
     gridCell: 'Aller {depart}, retour {ret} : {price}',
+    sameLength: 'Chaque prix conserve la même durée de voyage.',
   },
 
   graph: {
@@ -236,10 +235,11 @@ export const fr: Messages = {
     departure: 'Départ',
     cheapest: 'Le moins cher',
     lowestLabel: 'Le plus bas : {price}',
+    miniTitle: 'Tarif le plus bas par date de départ',
+    lowestOn: 'Le plus bas est de {price}, départ le {date}.',
   },
 
   insights: {
-    eyebrow: 'Analyse des prix',
     title_low: 'Les prix sont bas en ce moment',
     title_typical: 'Les prix sont habituels en ce moment',
     title_high: 'Les prix sont élevés en ce moment',
@@ -252,6 +252,8 @@ export const fr: Messages = {
     typical: 'Habituel',
     high: 'Élevé',
     meterLabel: 'Prix actuel {current} ; fourchette habituelle de {low} à {high}',
+    cheaperDay: 'Partez le {date} et payez {price}, soit {amount} de moins.',
+    switchTo: 'Passer au {date}',
   },
 
   booking: {
@@ -283,10 +285,10 @@ export const fr: Messages = {
     missingBody:
       'Les horaires ont peut-être changé depuis la création du lien. Relancez la recherche pour voir les vols actuels.',
     searchAgain: 'Relancer la recherche',
+    discount: 'Remise aller-retour',
   },
 
   explore: {
-    eyebrow: 'Explorer',
     title: 'Où aller au départ de {city} ?',
     subtitle:
       'Chaque destination avec un guide, au prix de l’aller-retour le moins cher du mois choisi.',
@@ -298,12 +300,14 @@ export const fr: Messages = {
     length_fortnight: '2 semaines',
     nonstopOnly: 'Direct uniquement',
     count: {
-      one: '{count} destination.',
-      other: '{count} destinations.',
+      one: '{count} destination',
+      other: '{count} destinations',
     },
     priceNote: 'Économique, un adulte, dates les moins chères d’abord.',
     emptyTitle: 'Aucun résultat',
     emptyBody: 'Essayez un autre mois ou une autre région, ou acceptez les vols avec escale.',
+    colDates: 'Dates',
+    colFlight: 'Vol',
   },
 
   deals: {
@@ -313,7 +317,6 @@ export const fr: Messages = {
   },
 
   tracked: {
-    eyebrow: 'Suivi des prix',
     title: 'Vols suivis',
     subtitle:
       'Les recherches que vous suivez, avec le tarif le plus bas du jour et son évolution sur 30 jours.',
@@ -347,7 +350,6 @@ export const fr: Messages = {
   },
 
   destinations: {
-    eyebrow: 'Catalogue',
     title: 'Destinations',
     resultCount: '{count} destinations sur {total}',
     sortNote: 'Triées par budget journalier, de la moins chère à la plus chère.',
@@ -423,7 +425,6 @@ export const fr: Messages = {
   },
 
   wishlist: {
-    eyebrow: 'Sélection',
     title: 'Destinations enregistrées',
     subtitle:
       'Côte à côte, sur le prix et la saison. Conservées dans ce navigateur jusqu’à ce que vous en fassiez un voyage.',
@@ -434,7 +435,6 @@ export const fr: Messages = {
   },
 
   trips: {
-    eyebrow: 'Planificateur',
     title: 'Voyages',
     subtitle:
       'Des dates, un budget, puis les journées. Les coûts s’additionnent au fil des plans ; tout est enregistré dans ce navigateur.',
@@ -447,7 +447,7 @@ export const fr: Messages = {
     addTrip: 'Ajouter le voyage',
     yourTrips: 'Vos voyages',
     noTrips:
-      'Aucun voyage pour l’instant. Ajoutez-en un ci-dessus, ou réservez un vol et ajoutez-le à vos voyages.',
+      'Aucun voyage pour l’instant. Ajoutez-en un ci-dessous, ou réservez un vol et ajoutez-le à vos voyages.',
     tripMeta: '{count} activités · {spent} sur {budget}',
     removeTrip: 'Supprimer le voyage à {name}',
     deleteWarning:
@@ -491,10 +491,10 @@ export const fr: Messages = {
     empty: 'Rien de prévu pour l’instant. Ajoutez la première chose ci-dessus.',
     dayLabel: 'Jour {n}',
     removeActivity: 'Retirer {name}',
+    used: '{percent} % du budget est planifié.',
   },
 
   about: {
-    eyebrow: 'À propos',
     title: 'À propos de Wanderlog',
     lede: 'Un moteur de recherche de vols et un planificateur de voyage : comparez les tarifs selon les dates, suivez les trajets qui vous intéressent, puis transformez un vol en voyage daté et budgété, guide compris.',
     whatTitle: 'Ce que fait l’application',

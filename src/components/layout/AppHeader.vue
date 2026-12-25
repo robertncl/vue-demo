@@ -1,35 +1,38 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { RouterLink, useRoute } from 'vue-router'
-import { useTravelStore } from '@/stores/travel'
-import { useFlightsStore } from '@/stores/flights'
-import { useI18n } from '@/i18n'
+import { RouterLink, useRoute, type RouteLocationRaw } from 'vue-router'
+import AppIcon from '@/components/common/AppIcon.vue'
 import SettingsMenu from './SettingsMenu.vue'
+import { usePrimaryNav } from './nav'
+import { useI18n } from '@/i18n'
 
 const route = useRoute()
-const travel = useTravelStore()
-const flights = useFlightsStore()
+const links = usePrimaryNav()
 const { t } = useI18n()
 
-/** Counts ride along on the two links that hold saved work. */
-const links = computed(() => [
-  { to: '/', label: t('nav.flights'), count: 0, also: ['/flights'] },
-  { to: '/explore', label: t('nav.explore'), count: 0, also: [] },
-  { to: '/tracked', label: t('nav.tracked'), count: flights.tracked.length, also: [] },
-  { to: '/trips', label: t('nav.trips'), count: travel.trips.length, also: [] },
-  { to: '/destinations', label: t('nav.guides'), count: 0, also: [] },
-])
+/** Pages beneath a section get a way back in the phone app bar, in place of the wordmark. */
+const parent = computed<{ to: RouteLocationRaw; label: string; title: string } | null>(() => {
+  if (route.path === '/flights') {
+    return { to: '/', label: t('notFound.home'), title: t('nav.flights') }
+  }
+  if (route.path === '/flights/booking') {
+    // The return flight is chosen again; the outbound one is kept.
+    const query = { ...route.query }
+    delete query.ret
+    if (query.trip === 'oneway') delete query.out
+    return {
+      to: { path: '/flights', query },
+      label: t('booking.results'),
+      title: t('booking.title'),
+    }
+  }
+  if (route.path.startsWith('/destinations/')) {
+    return { to: '/destinations', label: t('detail.notFoundCta'), title: t('nav.guides') }
+  }
+  return null
+})
 
-/**
- * The design marks only the page you are on, so a destination guide leaves the
- * whole bar unmarked — the breadcrumbs carry the orientation there instead.
- * Flight results are the one exception: they are the Flights page, searched.
- */
-function current(link: { to: string; also: string[] }) {
-  return route.path === link.to || link.also.includes(route.path) ? 'page' : undefined
-}
-
-/** On a phone the links scroll sideways; bring the current one into view. */
+/** Between phone and desktop widths the links can scroll sideways; bring the current one into view. */
 const nav = ref<HTMLElement | null>(null)
 watch(
   [() => route.path, nav],
@@ -47,81 +50,116 @@ watch(
 </script>
 
 <template>
-  <header class="mod-topbar site-header">
-    <RouterLink to="/" class="mod-wordmark brand">{{ t('brand.name') }}</RouterLink>
+  <header class="acme-topbar site-header">
+    <div v-if="parent" class="back">
+      <RouterLink
+        class="acme-btn acme-btn--ghost acme-btn--icon"
+        :to="parent.to"
+        :aria-label="parent.label"
+      >
+        <AppIcon name="back" />
+      </RouterLink>
+      <span class="acme-topbar__title">{{ parent.title }}</span>
+    </div>
 
-    <nav ref="nav" class="mod-topbar__nav nav" :aria-label="t('nav.primary')">
+    <RouterLink to="/" class="brand" :class="{ 'has-back': parent }">
+      <span class="acme-wordmark" dir="ltr">
+        <span class="acme-wordmark__mark" aria-hidden="true">A</span>
+        ACME
+      </span>
+      <span class="product">{{ t('brand.name') }}</span>
+    </RouterLink>
+
+    <nav ref="nav" class="acme-topbar__nav nav" :aria-label="t('nav.primary')">
       <RouterLink
         v-for="link in links"
         :key="link.to"
         :to="link.to"
-        class="mod-topbar__link"
+        class="acme-topbar__link"
         active-class=""
         exact-active-class=""
-        :aria-current="current(link)"
+        :aria-current="link.current"
       >
         {{ link.label }}
         <span v-if="link.count" class="count num">{{ link.count }}</span>
       </RouterLink>
     </nav>
 
-    <div class="mod-topbar__actions">
+    <div class="acme-topbar__actions">
       <SettingsMenu />
     </div>
   </header>
 </template>
 
 <style scoped>
-/* Modernist top bar: an 8px ink bar, the product name in Archivo 800, the
-   pages beside it, then the actions slot pushed to the end. */
 .site-header {
   position: sticky;
-  top: 0;
+  inset-block-start: 0;
   z-index: 20;
 }
 
-.mod-topbar__link {
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--acme-space-3);
+  color: var(--acme-color-text);
+  text-decoration: none;
+}
+
+.brand .acme-wordmark {
+  font-size: var(--acme-text-sm);
+}
+
+.product {
+  padding-inline-start: var(--acme-space-3);
+  border-inline-start: 1px solid var(--acme-color-border-control);
+  font-size: var(--acme-text-sm);
+  font-weight: 500;
+}
+
+.acme-topbar__link {
   white-space: nowrap;
 }
 
 .count {
-  padding: 2px 6px;
-  border: 1px solid currentColor;
-  font-size: var(--mod-size-label);
-  font-weight: 700;
-  line-height: 1.2;
+  margin-inline-start: var(--acme-space-1);
+  color: var(--acme-color-text-subtle);
 }
 
-@media (max-width: 900px) {
-  .nav {
-    order: 3;
-    width: 100%;
-    overflow-x: auto;
-    flex-wrap: nowrap;
-  }
+.back {
+  display: none;
+  align-items: center;
+  gap: var(--acme-space-1);
+  margin-inline-start: calc(var(--acme-space-2) * -1);
 }
 
-/* Phones: the name and the pickers share one line, which gives a row of the
-   sticky bar back to the page. */
-@media (max-width: 600px) {
+@media (min-width: 640px) and (max-width: 1023.98px) {
   .site-header {
-    column-gap: var(--mod-space-2);
-    padding-block-start: var(--mod-space-2);
+    flex-wrap: wrap;
+    gap: 0 var(--acme-space-3);
   }
 
-  .mod-topbar__actions {
-    flex: 1 1 10rem;
-    justify-content: flex-end;
-    min-width: 0;
-  }
-
-  .mod-topbar__link {
-    padding-inline: var(--mod-space-2);
-  }
-
-  /* Lines the first link's text up with the page's edge. */
+  /* Five links in the longer languages need a line of their own. */
   .nav {
-    margin-inline-start: calc(-1 * var(--mod-space-2));
+    order: 1;
+    inline-size: 100%;
+    overflow-x: auto;
+    padding-block-end: var(--acme-space-2);
+  }
+
+  .brand,
+  .site-header :deep(.settings) {
+    min-block-size: 3.5rem;
+  }
+}
+
+@media (max-width: 639.98px) {
+  .back {
+    display: flex;
+  }
+
+  .brand.has-back {
+    display: none;
   }
 }
 </style>

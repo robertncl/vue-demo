@@ -35,7 +35,11 @@ function isCurrent(depart: string, ret: string) {
 <template>
   <div class="table-wrap">
     <table class="date-grid">
-      <caption class="mod-visually-hidden">{{ t('dates.gridCaption') }}</caption>
+      <caption class="acme-visually-hidden">
+        {{
+          t('dates.gridCaption')
+        }}
+      </caption>
       <thead>
         <tr>
           <th scope="col" class="corner">
@@ -58,7 +62,10 @@ function isCurrent(depart: string, ret: string) {
             <button
               v-if="cell.total !== null"
               class="cell num"
-              :class="{ current: isCurrent(cell.depart, cell.ret), cheapest: cell.total === cheapest }"
+              :class="{
+                current: isCurrent(cell.depart, cell.ret),
+                cheapest: cell.total === cheapest,
+              }"
               type="button"
               :aria-pressed="isCurrent(cell.depart, cell.ret)"
               :aria-label="
@@ -86,14 +93,14 @@ function isCurrent(depart: string, ret: string) {
   inline-size: 100%;
   border-collapse: separate;
   border-spacing: 2px;
-  font-size: var(--mod-size-small);
+  font-size: var(--acme-text-sm);
 }
 
 th {
-  padding: var(--mod-space-2);
-  font-size: var(--mod-size-label);
+  padding: var(--acme-space-2);
+  font-size: var(--acme-text-xs);
   font-weight: 600;
-  color: var(--mod-ink-2);
+  color: var(--acme-color-text-muted);
   text-align: center;
   white-space: nowrap;
 }
@@ -113,7 +120,7 @@ tbody th,
   position: sticky;
   inset-inline-start: 0;
   z-index: 1;
-  background: var(--mod-paper);
+  background: var(--acme-color-surface-raised);
 }
 
 .corner .axis {
@@ -132,17 +139,17 @@ td {
   justify-content: center;
   inline-size: 100%;
   min-block-size: 3rem;
-  padding: var(--mod-space-1);
-  border: 1px solid var(--mod-rule);
-  border-radius: var(--mod-radius-none);
-  background: var(--mod-paper);
+  padding: var(--acme-space-1);
+  border: 1px solid var(--acme-color-border);
+  border-radius: var(--acme-radius-sm);
+  background: var(--acme-color-surface-raised);
   font: inherit;
   color: inherit;
   cursor: pointer;
 }
 
 .cell:hover {
-  background: var(--mod-paper-2);
+  background: var(--acme-color-surface);
 }
 
 .cell.cheapest {
@@ -150,21 +157,21 @@ td {
 }
 
 .cell.current {
-  border-color: var(--mod-blue);
-  background: var(--mod-blue-soft);
-  color: var(--mod-ink);
+  border-color: var(--acme-color-selected);
+  background: var(--acme-color-selected-soft);
+  color: var(--acme-color-text);
 }
 
 .tag {
-  font-size: var(--mod-size-label);
-  font-weight: 600;
-  color: var(--mod-ink-2);
+  font-size: var(--acme-text-xs);
+  font-weight: 500;
+  color: var(--acme-color-text-muted);
 }
 
 .empty {
   display: grid;
   place-items: center;
   min-block-size: 3rem;
-  color: var(--mod-ink-3);
+  color: var(--acme-color-text-subtle);
 }
 </style>

@@ -17,7 +17,7 @@ describe('TopPick', () => {
     setActivePinia(createPinia())
   })
 
-  it('names the current month in the kicker', async () => {
+  it('names the current month in the heading', async () => {
     const wrapper = mountPick()
     const store = useDestinationsStore()
 
@@ -35,7 +35,7 @@ describe('TopPick', () => {
     await wrapper.vm.$nextTick()
 
     const pick = store.topPick!
-    expect(wrapper.find('.detail h2').text()).toBe(pick.name)
+    expect(wrapper.find('.detail h3').text()).toBe(pick.name)
     expect(wrapper.text()).toContain(store.noteForMonth(pick))
     expect(wrapper.find('.season-flag').exists()).toBe(true)
   })

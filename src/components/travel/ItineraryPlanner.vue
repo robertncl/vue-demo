@@ -3,6 +3,7 @@ import { computed, reactive, ref, watch } from 'vue'
 import { useSettingsStore } from '@/stores/settings'
 import { useI18n } from '@/i18n'
 import StatusIcon from '@/components/common/StatusIcon.vue'
+import { addDays } from '@/lib/dates'
 import type { ActivityDraft, Trip } from '@/types/travel'
 
 const props = defineProps<{
@@ -19,7 +20,7 @@ const emit = defineEmits<{
 }>()
 
 const settings = useSettingsStore()
-const { t, plural, money } = useI18n()
+const { t, plural, money, date, time } = useI18n()
 
 const newActivity = reactive({
   day: 1,
@@ -41,6 +42,12 @@ const activitiesByDay = computed(() => {
   }
   return [...grouped.entries()].sort(([a], [b]) => a - b)
 })
+
+/** An activity's "HH:MM" on the reader's clock; anything else shows as stored. */
+function clock(value: string) {
+  const [hours, minutes] = value.split(':').map(Number)
+  return Number.isInteger(hours) && Number.isInteger(minutes) ? time(hours! * 60 + minutes!) : value
+}
 
 function dayTotal(activities: Trip['activities']) {
   return activities.reduce((sum, activity) => sum + activity.cost, 0)
@@ -70,246 +77,225 @@ function submit() {
 </script>
 
 <template>
-  <section class="itinerary">
-    <header class="head">
-      <p class="kicker">{{ t('planner.eyebrow') }}</p>
-      <h2>{{ trip.destination }}</h2>
-      <p class="dates num">
-        {{ t('common.range', { from: trip.startDate, to: trip.endDate }) }}
-        <template v-if="durationDays > 0">
-          · {{ plural('common.dayCount', durationDays) }}
-        </template>
-      </p>
-    </header>
-
-    <div class="mod-card budget" :class="{ over: overBudget }">
-      <div class="figures">
-        <div>
-          <p class="figure-label">{{ t('planner.budget') }}</p>
-          <p class="figure num">{{ money(trip.budget) }}</p>
-        </div>
-        <div>
-          <p class="figure-label">{{ t('planner.spent') }}</p>
-          <p class="figure num">{{ money(spentAmount) }}</p>
-        </div>
-        <div>
-          <p class="figure-label">
-            {{ overBudget ? t('planner.overBy') : t('planner.remaining') }}
-          </p>
-          <p class="figure num" :class="{ danger: overBudget }">
-            {{ money(Math.abs(remainingBudget)) }}
+  <section class="itinerary stack-8">
+    <div class="stack-4">
+      <header class="split split--center">
+        <div class="stack">
+          <h2 class="title">{{ trip.destination }}</h2>
+          <p class="small muted num">
+            {{ date(trip.startDate, 'day') }} – {{ date(trip.endDate, 'day') }}
+            <template v-if="durationDays > 0">
+              · {{ plural('common.dayCount', durationDays) }}
+            </template>
           </p>
         </div>
-      </div>
+        <div class="row"><slot name="actions" /></div>
+      </header>
 
-      <div
-        class="bar"
-        role="progressbar"
-        :aria-valuenow="budgetUsedPercent"
-        aria-valuemin="0"
-        aria-valuemax="100"
-      >
-        <span :style="{ width: `${budgetUsedPercent}%` }"></span>
-      </div>
+      <div class="acme-card budget" :class="{ over: overBudget }">
+        <div class="acme-card__body stack-4">
+          <dl class="facts">
+            <div>
+              <dt>{{ t('planner.budget') }}</dt>
+              <dd>{{ money(trip.budget) }}</dd>
+            </div>
+            <div>
+              <dt>{{ t('planner.spent') }}</dt>
+              <dd>{{ money(spentAmount) }}</dd>
+            </div>
+            <div>
+              <dt>{{ overBudget ? t('planner.overBy') : t('planner.remaining') }}</dt>
+              <dd :class="{ danger: overBudget }">{{ money(Math.abs(remainingBudget)) }}</dd>
+            </div>
+          </dl>
 
-      <div v-if="overBudget" class="mod-alert mod-alert--danger" role="alert">
-        <span class="mod-alert__icon"><StatusIcon variant="danger" /></span>
-        <div>
-          <p class="mod-alert__title">{{ t('planner.overTitle') }}</p>
-          <p>{{ t('planner.overBody', { amount: money(Math.abs(remainingBudget)) }) }}</p>
+          <div
+            class="bar"
+            role="progressbar"
+            :aria-label="t('planner.budget')"
+            :aria-valuenow="budgetUsedPercent"
+            aria-valuemin="0"
+            aria-valuemax="100"
+          >
+            <span class="leads" :style="{ width: `${budgetUsedPercent}%` }"></span>
+          </div>
+
+          <div v-if="overBudget" class="acme-alert acme-alert--danger" role="alert">
+            <span class="acme-alert__icon"><StatusIcon variant="danger" /></span>
+            <div>
+              <p class="acme-alert__title">{{ t('planner.overTitle') }}</p>
+              <p>{{ t('planner.overBody', { amount: money(Math.abs(remainingBudget)) }) }}</p>
+            </div>
+          </div>
+          <p v-else class="tiny muted">{{ t('planner.used', { percent: budgetUsedPercent }) }}</p>
         </div>
       </div>
     </div>
 
-    <form class="mod-card activity-form" @submit.prevent="submit">
-      <div class="mod-field grow">
-        <label class="mod-label" for="a-title">{{ t('planner.activityTitle') }}</label>
-        <input
-          id="a-title"
-          v-model="newActivity.title"
-          class="mod-input"
-          type="text"
-          :placeholder="t('planner.activityPlaceholder')"
-          required
-        />
-      </div>
-      <div class="mod-field narrow">
-        <label class="mod-label" for="a-day">{{ t('planner.day') }}</label>
-        <input
-          id="a-day"
-          v-model.number="newActivity.day"
-          class="mod-input"
-          type="number"
-          min="1"
-          required
-        />
-      </div>
-      <div class="mod-field narrow">
-        <label class="mod-label" for="a-time">{{ t('planner.time') }}</label>
-        <input id="a-time" v-model="newActivity.time" class="mod-input" type="time" />
-      </div>
-      <div class="mod-field narrow">
-        <label class="mod-label" for="a-cost">{{ t('planner.cost') }}</label>
-        <input
-          id="a-cost"
-          v-model.number="cost"
-          class="mod-input"
-          type="number"
-          min="0"
-          step="1"
-        />
-      </div>
-      <button class="mod-btn mod-btn--primary" type="submit">{{ t('planner.add') }}</button>
-    </form>
+    <div class="stack-4">
+      <h2 id="planner-title">{{ t('planner.eyebrow') }}</h2>
 
-    <p v-if="trip.activities.length === 0" class="empty muted">{{ t('planner.empty') }}</p>
+      <form class="activity-form" @submit.prevent="submit">
+        <div class="acme-field what">
+          <label class="acme-label" for="a-title">{{ t('planner.activityTitle') }}</label>
+          <input
+            id="a-title"
+            v-model="newActivity.title"
+            class="acme-input"
+            type="text"
+            :placeholder="t('planner.activityPlaceholder')"
+            required
+          />
+        </div>
+        <div class="acme-field">
+          <label class="acme-label" for="a-day">{{ t('planner.day') }}</label>
+          <input
+            id="a-day"
+            v-model.number="newActivity.day"
+            class="acme-input"
+            type="number"
+            min="1"
+            required
+          />
+        </div>
+        <div class="acme-field">
+          <label class="acme-label" for="a-time">{{ t('planner.time') }}</label>
+          <input id="a-time" v-model="newActivity.time" class="acme-input" type="time" />
+        </div>
+        <div class="acme-field">
+          <label class="acme-label" for="a-cost">{{ t('planner.cost') }}</label>
+          <input
+            id="a-cost"
+            v-model.number="cost"
+            class="acme-input"
+            type="number"
+            min="0"
+            step="1"
+          />
+        </div>
+        <button class="acme-btn acme-btn--primary" type="submit">{{ t('planner.add') }}</button>
+      </form>
 
-    <div
-      v-for="[day, activities] in activitiesByDay"
-      :key="day"
-      class="mod-card table-card day-group"
-    >
-      <div class="day-head">
-        <h3>{{ t('planner.dayLabel', { n: day }) }}</h3>
-        <span class="num muted">{{ money(dayTotal(activities)) }}</span>
+      <p v-if="trip.activities.length === 0" class="small muted">{{ t('planner.empty') }}</p>
+
+      <div v-else class="framed framed--stack">
+        <table class="acme-table" aria-labelledby="planner-title">
+          <thead>
+            <tr>
+              <th scope="col">{{ t('planner.day') }}</th>
+              <th scope="col">{{ t('planner.time') }}</th>
+              <th scope="col">{{ t('planner.activityTitle') }}</th>
+              <th scope="col" class="acme-table__num">{{ t('planner.cost') }}</th>
+              <th scope="col">
+                <span class="acme-visually-hidden">{{ t('common.actions') }}</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody v-for="[day, activities] in activitiesByDay" :key="day" class="day-group">
+            <tr v-for="(activity, index) in activities" :key="activity.id">
+              <th v-if="index === 0" class="day-head" scope="rowgroup" :rowspan="activities.length">
+                <span class="row-name">{{ t('planner.dayLabel', { n: day }) }}</span>
+                <span class="row-sub num">
+                  {{ date(addDays(trip.startDate, day - 1)) }} · {{ money(dayTotal(activities)) }}
+                </span>
+              </th>
+              <td class="time num">{{ clock(activity.time) }}</td>
+              <td>{{ activity.title }}</td>
+              <td class="acme-table__num">{{ money(activity.cost) }}</td>
+              <td>
+                <div class="row-actions">
+                  <button
+                    class="acme-btn acme-btn--ghost acme-btn--sm remove"
+                    type="button"
+                    :aria-label="t('planner.removeActivity', { name: activity.title })"
+                    @click="emit('removeActivity', activity.id)"
+                  >
+                    {{ t('common.remove') }}
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
       </div>
-      <table class="mod-table">
-        <tbody>
-          <tr v-for="activity in activities" :key="activity.id">
-            <td class="time num">{{ activity.time }}</td>
-            <td>{{ activity.title }}</td>
-            <td class="mod-table__num cost">{{ money(activity.cost) }}</td>
-            <td class="row-action">
-              <button
-                class="mod-btn mod-btn--ghost mod-btn--sm remove"
-                type="button"
-                :aria-label="t('planner.removeActivity', { name: activity.title })"
-                @click="emit('removeActivity', activity.id)"
-              >
-                {{ t('common.remove') }}
-              </button>
-            </td>
-          </tr>
-        </tbody>
-      </table>
     </div>
   </section>
 </template>
 
 <style scoped>
-.itinerary {
-  display: flex;
-  flex-direction: column;
-  gap: var(--mod-space-4);
+.page .title {
+  font-size: var(--acme-text-2xl);
 }
 
-.head h2 {
-  margin: var(--mod-space-1) 0 0;
-  font-size: var(--mod-size-heading-2);
+.danger {
+  color: var(--acme-color-danger);
 }
 
-.dates {
-  margin: 0;
-  color: var(--mod-ink-2);
-}
-
-.budget {
-  padding: var(--mod-space-4);
-  gap: var(--mod-space-3);
-}
-
-.figures {
-  display: flex;
-  gap: var(--mod-space-5);
-  flex-wrap: wrap;
-}
-
-.figure-label {
-  margin: 0;
-  font-size: var(--mod-size-label);
-  font-weight: 600;
-  color: var(--mod-ink-2);
-}
-
-.figure {
-  margin: 0;
-  font-size: var(--mod-size-heading-3);
-  font-weight: 600;
-}
-
-.figure.danger {
-  color: var(--mod-status-danger);
-}
-
-.bar {
-  height: 8px;
-  background: var(--mod-paper-2);
-  border: 1px solid var(--mod-rule);
-  border-radius: var(--mod-radius-none);
-  overflow: hidden;
-}
-
-.bar span {
-  display: block;
-  height: 100%;
-  background: var(--mod-data-highlight);
-}
-
-.budget.over .bar span {
-  background: var(--mod-status-danger);
+.budget.over .bar .leads {
+  background: var(--acme-color-danger);
 }
 
 .activity-form {
-  padding: var(--mod-space-3);
-  flex-direction: row;
-  flex-wrap: wrap;
-  gap: var(--mod-space-3);
-  align-items: flex-end;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+  gap: var(--acme-space-3);
 }
 
-.activity-form .grow {
-  flex: 1 1 200px;
-  min-width: 0;
+.what,
+.activity-form .acme-btn {
+  grid-column: 1 / -1;
 }
 
-.activity-form .narrow {
-  flex: 0 1 110px;
-  min-width: 0;
-}
-
-.activity-form .mod-input {
-  min-width: 0;
-  width: 100%;
-}
-
-.empty {
-  margin: 0;
+.activity-form .acme-btn {
+  justify-self: start;
 }
 
 .day-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  padding: var(--mod-space-3) 0;
-}
-
-.day-head h3 {
-  margin: 0;
-  font-size: var(--mod-size-heading-3);
+  inline-size: 24%;
 }
 
 .time {
-  width: 5rem;
-  color: var(--mod-ink-2);
+  white-space: nowrap;
 }
 
-.cost {
-  width: 6rem;
-  font-weight: 600;
+/* In a narrow column an activity is two lines: its time and cost, then what it
+   is and the way to remove it. */
+@container (max-width: 599.98px) {
+  .day-group tr {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: var(--acme-space-3);
+    align-items: center;
+  }
+
+  .day-head {
+    grid-column: 1 / -1;
+  }
+
+  .day-group td:nth-last-child(3) {
+    grid-area: auto / 1;
+    order: 3;
+  }
+
+  .day-group td:nth-last-child(1) {
+    order: 4;
+  }
+
+  .day-group td:nth-last-child(2) {
+    font-weight: 600;
+    justify-self: end;
+  }
 }
 
-.row-action {
-  width: 6rem;
-  text-align: end;
+@media (min-width: 768px) {
+  .activity-form {
+    grid-template-columns: minmax(0, 1fr) 5rem 8rem 6rem auto;
+  }
+
+  .what,
+  .activity-form .acme-btn {
+    grid-column: auto;
+  }
 }
 </style>

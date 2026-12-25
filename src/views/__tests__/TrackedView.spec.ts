@@ -76,7 +76,7 @@ describe('ExploreView', () => {
     const wrapper = mount(ExploreView, { global: { plugins: [pinia], stubs } })
 
     expect(wrapper.find('h1').text()).toBe('Where can you go from London?')
-    const cards = wrapper.findAll('.deal-card')
+    const cards = wrapper.findAll('.deal-row')
     expect(cards.length).toBeGreaterThan(5)
     const prices = cards.map((card) => Number(card.find('.amount').text().replace(/[^\d]/g, '')))
     expect(prices).toEqual([...prices].sort((a, b) => a - b))
@@ -86,14 +86,14 @@ describe('ExploreView', () => {
     const { pinia, flights } = setup()
     flights.remember(search)
     const wrapper = mount(ExploreView, { global: { plugins: [pinia], stubs } })
-    const all = wrapper.findAll('.deal-card').length
+    const all = wrapper.findAll('.deal-row').length
 
     await wrapper.find('select[name="region"]').setValue('Europe')
-    const europe = wrapper.findAll('.deal-card')
+    const europe = wrapper.findAll('.deal-row')
     expect(europe.length).toBeLessThan(all)
     expect(europe.every((card) => card.text().includes('Europe'))).toBe(true)
 
     await wrapper.find('input[name="nonstop"]').setValue(true)
-    expect(wrapper.findAll('.deal-card').length).toBeLessThanOrEqual(europe.length)
+    expect(wrapper.findAll('.deal-row').length).toBeLessThanOrEqual(europe.length)
   })
 })

@@ -6,6 +6,7 @@ import { useTravelStore } from '@/stores/travel'
 import { useFlightsStore } from '@/stores/flights'
 import { useI18n } from '@/i18n'
 import DestinationMedia from '@/components/destinations/DestinationMedia.vue'
+import SeasonBadge from '@/components/common/SeasonBadge.vue'
 import StatusIcon from '@/components/common/StatusIcon.vue'
 import { findAirport } from '@/data/airports'
 import { addDays } from '@/lib/dates'
@@ -101,97 +102,89 @@ const planRoute = computed(() => ({
 </script>
 
 <template>
-  <main class="page page--tight">
+  <main class="page guide">
     <template v-if="destination">
-      <nav class="mod-breadcrumbs" :aria-label="t('detail.breadcrumbs')">
-        <RouterLink to="/destinations">{{ t('nav.guides') }}</RouterLink>
-        <span aria-hidden="true">/</span>
-        <span aria-current="page">{{ destination.name }}</span>
-      </nav>
-
-      <div class="layout">
-        <article>
-          <header class="guide-head">
-            <div class="guide-kicker">
-              <p class="kicker">{{ region(destination.region) }} · {{ destination.country }}</p>
-              <span v-if="store.inSeason(destination)" class="mod-badge mod-badge--success season-flag">
-                <StatusIcon variant="success" :size="12" />
-                {{ t('common.inSeasonNow') }}
-              </span>
-            </div>
+      <header class="stack-4">
+        <nav class="acme-breadcrumbs" :aria-label="t('detail.breadcrumbs')">
+          <RouterLink to="/destinations">{{ t('nav.guides') }}</RouterLink>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">{{ destination.name }}</span>
+        </nav>
+        <div class="stack">
+          <div class="row">
             <h1>{{ destination.name }}</h1>
-            <p class="tagline">{{ destination.tagline }}</p>
-          </header>
+            <SeasonBadge v-if="store.inSeason(destination)" class="season-flag" />
+          </div>
+          <p class="muted">{{ destination.country }} · {{ destination.tagline }}</p>
+        </div>
+      </header>
 
-          <div class="hero">
+      <div class="cols">
+        <article class="stack-8">
+          <div class="framed">
             <DestinationMedia :label="t('media.photoOf', { name: destination.name })" />
           </div>
 
-          <section class="prose">
+          <section class="stack-4 prose">
             <p class="summary">{{ destination.summary }}</p>
             <p v-for="(para, index) in destination.overview" :key="index">{{ para }}</p>
           </section>
 
-          <section class="block">
+          <section class="stack-4">
             <h2>{{ t('detail.dontMiss') }}</h2>
-            <ul class="highlights">
-              <li v-for="item in destination.highlights" :key="item" class="mod-badge highlight">
-                {{ item }}
-              </li>
+            <ul class="bullets">
+              <li v-for="item in destination.highlights" :key="item">{{ item }}</li>
             </ul>
           </section>
 
-          <section class="block">
+          <section class="stack-4">
             <h2>{{ t('detail.neighbourhoods') }}</h2>
             <div class="areas">
-              <div v-for="area in destination.neighbourhoods" :key="area.name" class="mod-card">
-                <div class="mod-card__body area">
+              <div v-for="area in destination.neighbourhoods" :key="area.name" class="acme-card">
+                <div class="acme-card__body stack area">
                   <h3>{{ area.name }}</h3>
-                  <p class="best-for">{{ t('detail.bestFor', { what: area.bestFor }) }}</p>
-                  <p class="area-body">{{ area.description }}</p>
+                  <p class="tiny muted">{{ t('detail.bestFor', { what: area.bestFor }) }}</p>
+                  <p class="small">{{ area.description }}</p>
                 </div>
               </div>
             </div>
           </section>
 
-          <section class="block">
-            <h2>{{ t('detail.itinerary') }}</h2>
-            <div class="plans">
-              <div v-for="plan in destination.sampleItinerary" :key="plan.day" class="mod-card">
-                <div class="mod-card__body plan">
-                  <div class="plan-head">
-                    <span class="numeral" aria-hidden="true">{{ plan.day }}</span>
-                    <h3>{{ plan.title }}</h3>
-                  </div>
-                  <table class="mod-table">
-                    <tbody>
-                      <tr>
-                        <th scope="row">{{ t('detail.morning') }}</th>
-                        <td>{{ plan.morning }}</td>
-                      </tr>
-                      <tr>
-                        <th scope="row">{{ t('detail.afternoon') }}</th>
-                        <td>{{ plan.afternoon }}</td>
-                      </tr>
-                      <tr>
-                        <th scope="row">{{ t('detail.evening') }}</th>
-                        <td>{{ plan.evening }}</td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
-              </div>
+          <section class="stack-4">
+            <h2 id="guide-plan">{{ t('detail.itinerary') }}</h2>
+            <div class="framed framed--stack">
+              <table class="acme-table" aria-labelledby="guide-plan">
+                <thead>
+                  <tr>
+                    <th scope="col">{{ t('planner.day') }}</th>
+                    <th scope="col">{{ t('detail.morning') }}</th>
+                    <th scope="col">{{ t('detail.afternoon') }}</th>
+                    <th scope="col">{{ t('detail.evening') }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="plan in destination.sampleItinerary" :key="plan.day" class="plan">
+                    <th scope="row" class="lead-col">
+                      <span class="row-name">{{ t('planner.dayLabel', { n: plan.day }) }}</span>
+                      <span class="row-sub">{{ plan.title }}</span>
+                    </th>
+                    <td :data-label="t('detail.morning')">{{ plan.morning }}</td>
+                    <td :data-label="t('detail.afternoon')">{{ plan.afternoon }}</td>
+                    <td :data-label="t('detail.evening')">{{ plan.evening }}</td>
+                  </tr>
+                </tbody>
+              </table>
             </div>
           </section>
 
-          <section class="block lists">
-            <div>
+          <section class="lists">
+            <div class="stack-4">
               <h2>{{ t('detail.foodPicks') }}</h2>
               <ul class="bullets">
                 <li v-for="item in destination.foodPicks" :key="item">{{ item }}</li>
               </ul>
             </div>
-            <div>
+            <div class="stack-4">
               <h2>{{ t('detail.dayTrips') }}</h2>
               <ul class="bullets">
                 <li v-for="item in destination.dayTrips" :key="item">{{ item }}</li>
@@ -199,16 +192,18 @@ const planRoute = computed(() => ({
             </div>
           </section>
 
-          <section class="block">
-            <h2>{{ t('detail.seasons') }}</h2>
-            <div class="mod-card table-card">
-              <table class="mod-table">
+          <section class="stack-4">
+            <h2 id="guide-seasons">{{ t('detail.seasons') }}</h2>
+            <div class="framed framed--stack">
+              <table class="acme-table" aria-labelledby="guide-seasons">
                 <tbody>
                   <tr v-for="item in destination.seasons" :key="item.label" class="season">
-                    <td class="season-months num">
-                      {{ item.months.map((m) => month(m, true)).join(' · ') }}
-                    </td>
-                    <td class="season-label">{{ item.label }}</td>
+                    <th scope="row" class="lead-col">
+                      <span class="row-name">{{ item.label }}</span>
+                      <span class="row-sub">
+                        {{ item.months.map((m) => month(m, true)).join(', ') }}
+                      </span>
+                    </th>
                     <td>{{ item.note }}</td>
                   </tr>
                 </tbody>
@@ -216,13 +211,13 @@ const planRoute = computed(() => ({
             </div>
           </section>
 
-          <section class="block">
-            <h2>{{ t('detail.practical') }}</h2>
-            <div class="mod-card table-card practical">
-              <table class="mod-table">
+          <section class="stack-4">
+            <h2 id="guide-practical">{{ t('detail.practical') }}</h2>
+            <div class="framed framed--stack practical">
+              <table class="acme-table" aria-labelledby="guide-practical">
                 <tbody>
                   <tr v-for="row in practical" :key="row.label">
-                    <th scope="row" class="practical-label">{{ row.label }}</th>
+                    <th scope="row" class="lead-col row-name">{{ row.label }}</th>
                     <td>{{ row.value }}</td>
                   </tr>
                 </tbody>
@@ -230,89 +225,98 @@ const planRoute = computed(() => ({
             </div>
           </section>
 
-          <section v-if="related.length">
+          <section v-if="related.length" class="stack-4">
             <h2>{{ t('detail.moreIn', { region: region(destination.region) }) }}</h2>
             <div class="related">
               <RouterLink
                 v-for="item in related"
                 :key="item.slug"
-                class="mod-card mod-card--interactive related-item"
+                class="acme-card acme-card--interactive related-item"
                 :to="`/destinations/${item.slug}`"
               >
-                <strong>{{ item.name }}</strong>
-                <span class="num muted">{{ money(item.dailyBudget) }}</span>
+                <span class="acme-card__body split">
+                  <span class="row-name">{{ item.name }}</span>
+                  <span class="small muted num">
+                    {{ money(item.dailyBudget) }}{{ t('common.aDay') }}
+                  </span>
+                </span>
               </RouterLink>
             </div>
           </section>
         </article>
 
-        <aside class="mod-card panel">
-          <div class="figures">
-            <p class="panel-label">{{ t('detail.dailyBudget') }}</p>
-            <p class="panel-price num">{{ money(destination.dailyBudget) }}</p>
-            <p class="panel-note">{{ t('detail.weekNote', { amount: money(weekBudget) }) }}</p>
-          </div>
-
-          <div class="panel-section">
-            <p class="panel-label">{{ t('detail.breakdown') }}</p>
-            <div v-for="part in breakdown" :key="part.key" class="legend">
-              <div class="legend-row">
-                <span>{{ part.label }}</span>
-                <span class="num legend-amount">{{ money(part.value) }}</span>
+        <aside class="stack-4">
+          <section class="acme-card panel">
+            <div class="acme-card__body stack-4">
+              <div class="figures">
+                <h2 class="figure-label">{{ t('detail.dailyBudget') }}</h2>
+                <p class="big-price">{{ money(destination.dailyBudget) }}</p>
+                <p class="tiny muted">{{ t('detail.weekNote', { amount: money(weekBudget) }) }}</p>
               </div>
-              <div class="bar">
-                <span
-                  class="seg"
-                  :class="{ leads: part.leads }"
-                  :style="{ width: `${part.percent}%` }"
-                ></span>
+
+              <div class="rule stack-4 costs">
+                <h3>{{ t('detail.breakdown') }}</h3>
+                <div v-for="part in breakdown" :key="part.key" class="legend">
+                  <div class="split small">
+                    <span>{{ part.label }}</span>
+                    <span class="num">{{ money(part.value) }}</span>
+                  </div>
+                  <div class="bar">
+                    <span
+                      class="seg"
+                      :class="{ leads: part.leads }"
+                      :style="{ width: `${part.percent}%` }"
+                    ></span>
+                  </div>
+                </div>
+              </div>
+
+              <div v-if="flightDeal" class="rule stack flights">
+                <h3 class="figure-label">{{ t('detail.flightsFrom', { city: homeCity }) }}</h3>
+                <p class="big-price">{{ money(flightDeal.total) }}</p>
+                <p class="tiny muted">
+                  {{
+                    t('detail.flightsNote', {
+                      dates: `${date(flightDeal.search.depart, 'day')} – ${date(flightDeal.search.return!, 'day')}`,
+                    })
+                  }}
+                </p>
+                <RouterLink
+                  class="acme-btn acme-btn--secondary acme-btn--sm view-flights"
+                  :to="{ path: '/flights', query: toQuery(flightDeal.search) }"
+                >
+                  {{ t('deals.viewFlights') }}
+                </RouterLink>
+              </div>
+
+              <div class="rule stack actions">
+                <RouterLink class="acme-btn acme-btn--primary acme-btn--block" :to="planRoute">
+                  {{ t('detail.planTrip') }}
+                </RouterLink>
+                <button
+                  class="acme-btn acme-btn--secondary acme-btn--block"
+                  type="button"
+                  :aria-pressed="store.isWishlisted(destination.slug)"
+                  @click="store.toggleWishlist(destination.slug)"
+                >
+                  {{ store.isWishlisted(destination.slug) ? t('detail.saved') : t('detail.save') }}
+                </button>
               </div>
             </div>
-          </div>
+          </section>
 
-          <div v-if="flightDeal" class="panel-section flights">
-            <p class="panel-label">{{ t('detail.flightsFrom', { city: homeCity }) }}</p>
-            <p class="panel-price num">{{ money(flightDeal.total) }}</p>
-            <p class="panel-note">
-              {{
-                t('detail.flightsNote', {
-                  dates: `${date(flightDeal.search.depart)} – ${date(flightDeal.search.return!)}`,
-                })
-              }}
-            </p>
-            <RouterLink
-              class="mod-btn mod-btn--secondary"
-              :to="{ path: '/flights', query: toQuery(flightDeal.search) }"
-            >
-              {{ t('deals.viewFlights') }}
-            </RouterLink>
-          </div>
-
-          <div class="panel-section actions">
-            <RouterLink class="mod-btn mod-btn--primary" :to="planRoute">
-              {{ t('detail.planTrip') }}
-            </RouterLink>
-            <button
-              class="mod-btn mod-btn--secondary"
-              type="button"
-              :aria-pressed="store.isWishlisted(destination.slug)"
-              @click="store.toggleWishlist(destination.slug)"
-            >
-              {{ store.isWishlisted(destination.slug) ? t('detail.saved') : t('detail.save') }}
-            </button>
-            <div v-if="alreadyPlanned" class="mod-alert planned" role="status">
-              <span class="mod-alert__icon"><StatusIcon variant="info" /></span>
-              <p>{{ t('detail.alreadyPlanned') }}</p>
-            </div>
+          <div v-if="alreadyPlanned" class="acme-alert" role="status">
+            <span class="acme-alert__icon"><StatusIcon variant="info" /></span>
+            <p>{{ t('detail.alreadyPlanned') }}</p>
           </div>
         </aside>
       </div>
     </template>
 
-    <div v-else class="mod-card empty-state">
+    <div v-else class="acme-card empty-state">
       <h1>{{ t('detail.notFoundTitle') }}</h1>
       <p class="muted">{{ t('detail.notFoundBody', { slug: String(route.params.slug) }) }}</p>
-      <RouterLink class="mod-btn mod-btn--primary" to="/destinations">
+      <RouterLink class="acme-btn acme-btn--primary" to="/destinations">
         {{ t('detail.notFoundCta') }}
       </RouterLink>
     </div>
@@ -320,275 +324,72 @@ const planRoute = computed(() => ({
 </template>
 
 <style scoped>
-.page--tight {
-  padding-top: var(--mod-space-4);
-}
-
-.mod-breadcrumbs {
-  margin-bottom: var(--mod-space-4);
-}
-
-.layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 320px;
-  gap: var(--mod-space-6);
-  align-items: start;
-}
-
-.guide-head {
-  margin-bottom: var(--mod-space-4);
-}
-
-.guide-kicker {
-  display: flex;
-  align-items: center;
-  gap: var(--mod-space-3);
-  flex-wrap: wrap;
-}
-
-.guide-head h1 {
-  margin: var(--mod-space-2) 0 0;
-  font-size: var(--mod-size-display);
-}
-
-.tagline {
-  margin: var(--mod-space-2) 0 0;
-  font-size: var(--mod-size-heading-3);
-  color: var(--mod-ink-2);
-}
-
-.hero {
-  border: 1px solid var(--mod-rule);
-  border-radius: var(--mod-radius-none);
-  overflow: hidden;
-  margin: var(--mod-space-5) 0;
-}
-
 .prose {
-  max-width: 68ch;
-  margin-bottom: var(--mod-space-6);
-}
-
-.prose p {
-  text-wrap: pretty;
+  max-width: 65ch;
 }
 
 .summary {
-  font-size: var(--mod-size-heading-3);
+  font-size: var(--acme-text-lg);
+  font-weight: 500;
 }
 
-.block {
-  margin-bottom: var(--mod-space-6);
-}
-
-h2 {
-  margin: 0 0 var(--mod-space-3);
-  font-size: var(--mod-size-heading-2);
-}
-
-.highlights {
-  list-style: none;
+.bullets {
+  display: grid;
+  gap: var(--acme-space-2);
   margin: 0;
-  padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--mod-space-2);
-}
-
-.highlight {
-  font-size: var(--mod-size-small);
-  padding: var(--mod-space-2) var(--mod-space-3);
+  padding-inline-start: var(--acme-space-5);
+  font-size: var(--acme-text-sm);
 }
 
 .areas {
   display: grid;
-  gap: var(--mod-space-3);
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-}
-
-.area h3 {
-  margin: 0 0 var(--mod-space-1);
-  font-size: var(--mod-size-heading-3);
-}
-
-.best-for {
-  margin: 0 0 var(--mod-space-2);
-  font-size: var(--mod-size-small);
-  color: var(--mod-ink-2);
-  font-weight: 600;
-}
-
-.area-body {
-  margin: 0;
-  font-size: var(--mod-size-small);
-  color: var(--mod-ink-2);
-  text-wrap: pretty;
-}
-
-.plans {
-  display: flex;
-  flex-direction: column;
-  gap: var(--mod-space-3);
-}
-
-.plan-head {
-  display: flex;
-  align-items: baseline;
-  gap: var(--mod-space-3);
-  margin-bottom: var(--mod-space-3);
-}
-
-.plan-head .numeral {
-  font-size: var(--mod-size-heading-2);
-}
-
-.plan-head h3 {
-  margin: 0;
-  font-size: var(--mod-size-heading-3);
-}
-
-.plan .mod-table th {
-  width: 7rem;
-  text-transform: none;
-  letter-spacing: 0;
-  font-size: var(--mod-size-small);
-  font-weight: 400;
-  border-block-end: 1px solid var(--mod-rule);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: var(--acme-space-4);
 }
 
 .lists {
   display: grid;
-  gap: var(--mod-space-5);
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: var(--acme-space-8);
 }
 
-.bullets {
-  margin: 0;
-  padding-inline-start: var(--mod-space-4);
-  display: flex;
-  flex-direction: column;
-  gap: var(--mod-space-2);
-  font-size: var(--mod-size-small);
+.lead-col {
+  inline-size: 24%;
 }
 
-.season-months {
-  width: 9rem;
-  color: var(--mod-ink-2);
-}
-
-.season-label {
-  width: 11rem;
+.practical .lead-col {
   font-weight: 600;
-}
-
-.practical-label {
-  width: 11rem;
-  text-transform: none;
-  letter-spacing: 0;
-  font-size: var(--mod-size-small);
-  font-weight: 400;
-  color: var(--mod-ink-2);
-  border-block-end: 1px solid var(--mod-rule);
 }
 
 .related {
   display: grid;
-  gap: var(--mod-space-3);
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  gap: var(--acme-space-4);
 }
 
 .related-item {
-  flex-direction: row;
-  justify-content: space-between;
-  gap: var(--mod-space-3);
-  padding: var(--mod-space-3);
+  color: var(--acme-color-text);
   text-decoration: none;
-  color: var(--mod-ink);
 }
 
-.panel {
-  padding: var(--mod-space-4);
-  gap: var(--mod-space-3);
-  position: sticky;
-  /* Clears the sticky top bar. */
-  top: var(--mod-space-8);
+/* Names the figure under it, so it reads as a label rather than a title. */
+.page .figure-label {
+  font-size: var(--acme-text-sm);
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--acme-color-text-muted);
 }
 
-.panel-label {
-  margin: 0;
-  font-size: var(--mod-size-label);
-  font-weight: 600;
-  color: var(--mod-ink-2);
+.costs {
+  gap: var(--acme-space-3);
 }
 
-.panel-price {
-  margin: 0;
-  font-size: var(--mod-size-heading-2);
-  font-weight: 600;
+.legend {
+  display: grid;
+  gap: var(--acme-space-1);
 }
 
-.panel-note {
-  margin: 0;
-  font-size: var(--mod-size-small);
-  color: var(--mod-ink-2);
-}
-
-.panel-section {
-  border-top: 1px solid var(--mod-rule);
-  padding-top: var(--mod-space-3);
-  display: flex;
-  flex-direction: column;
-  gap: var(--mod-space-3);
-}
-
-.legend-row {
-  display: flex;
-  justify-content: space-between;
-  font-size: var(--mod-size-small);
-  margin-bottom: var(--mod-space-1);
-}
-
-.legend-amount {
-  font-weight: 600;
-}
-
-.bar {
-  height: 6px;
-  background: var(--mod-paper-2);
-  border: 1px solid var(--mod-rule);
-  border-radius: var(--mod-radius-none);
-  overflow: hidden;
-}
-
-.seg {
-  display: block;
-  height: 100%;
-  background: var(--mod-data-line);
-}
-
-.seg.leads {
-  background: var(--mod-data-highlight);
-}
-
-.actions {
-  gap: var(--mod-space-2);
-}
-
-.planned {
-  margin: var(--mod-space-2) 0 0;
-}
-
-.empty-state h1 {
-  font-size: var(--mod-size-heading-2);
-}
-
-@media (max-width: 960px) {
-  .layout {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .panel {
-    position: static;
-  }
+.view-flights {
+  justify-self: start;
 }
 </style>
