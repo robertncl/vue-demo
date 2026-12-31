@@ -30,7 +30,7 @@
       "vite": "$vite"
     },
     "glob": "14.0.7",
-    "minimatch": "11.0.10"
+    "minimatch": "11.0.31"
   },
   "dependencies": {
     "@oddbird/popover-polyfill": "0.7.3",
